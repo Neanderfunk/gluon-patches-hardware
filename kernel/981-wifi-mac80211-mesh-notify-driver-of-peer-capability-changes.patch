@@ -1,0 +1,101 @@
+From: Florian Maurer <fmaurer@disroot.org>
+Subject: [PATCH] wifi: mac80211: mesh: notify driver of peer capability changes
+
+mesh_sta_info_init() updates the supported rates and HT/VHT/HE/EHT
+capabilities of a mesh peer whenever it (re)joins, e.g. after it left
+and joined again with a different channel width or HT mode while its
+station entry was kept. The changes are only propagated through
+rate_control_rate_update() if WLAN_STA_RATE_CONTROL is set.
+
+That flag is set by rate_control_rate_init() only when a software rate
+control algorithm is in use. With hardware rate control
+(IEEE80211_HW_HAS_RATE_CONTROL, e.g. ath10k, ath11k) it is never set,
+so every call ends up in rate_control_rate_init(), which returns early
+without software rate control, and the driver is never told about the
+new capabilities. The firmware then keeps using the rates from the
+initial peer setup, e.g. legacy rates when the peer was first seen
+without HT, until the station is removed.
+
+With hardware rate control, tell the driver about changes of a station
+that is already uploaded, the same way IBSS does in
+ieee80211_update_sta_info(): report them as
+IEEE80211_RC_SUPP_RATES_CHANGED, plus IEEE80211_RC_NSS_CHANGED if
+rx_nss changed, so that the driver sets up the rates of the peer
+again. Also detect changed VHT/HE/EHT capabilities, which were not
+reported at all so far.
+
+Signed-off-by: Florian Maurer <fmaurer@disroot.org>
+Link: https://patchwork.kernel.org/project/linux-wireless/patch/14930301/
+[Neanderfunk: backport to backports 6.12.96, on top of 980. 6.12 has
+ drv_sta_rc_update() and rate_control_rate_init(sta) instead of the link
+ variants, and no ieee80211_sta_init_nss_bw_capa(): rx_nss is derived in
+ rate_control_rate_init(), so it is compared after that call, as in
+ ieee80211_update_sta_info(). NSS changes are therefore only reported on
+ the hardware rate control path; the software path is unchanged apart
+ from IEEE80211_RC_SUPP_RATES_CHANGED for VHT/HE/EHT changes.]
+---
+diff --git a/net/mac80211/mesh_plink.c b/net/mac80211/mesh_plink.c
+index 9d7b5a3..423af51 100644
+--- a/net/mac80211/mesh_plink.c
++++ b/net/mac80211/mesh_plink.c
+@@ -434,6 +434,10 @@ static void mesh_sta_info_init(struct ieee80211_sub_if_data *sdata,
+ 	struct ieee80211_supported_band *sband;
+ 	u32 rates, basic_rates = 0, changed = 0;
+ 	enum ieee80211_sta_rx_bandwidth bw = sta->sta.deflink.bandwidth;
++	struct ieee80211_sta_vht_cap vht_cap;
++	struct ieee80211_sta_he_cap he_cap;
++	struct ieee80211_sta_eht_cap eht_cap;
++	u8 rx_nss;
+ 
+ 	sband = ieee80211_get_sband(sdata);
+ 	if (!sband)
+@@ -455,6 +459,11 @@ static void mesh_sta_info_init(struct ieee80211_sub_if_data *sdata,
+ 		changed |= IEEE80211_RC_SUPP_RATES_CHANGED;
+ 	sta->sta.deflink.supp_rates[sband->band] = rates;
+ 
++	memcpy(&vht_cap, &sta->sta.deflink.vht_cap, sizeof(vht_cap));
++	memcpy(&he_cap, &sta->sta.deflink.he_cap, sizeof(he_cap));
++	memcpy(&eht_cap, &sta->sta.deflink.eht_cap, sizeof(eht_cap));
++	rx_nss = sta->sta.deflink.rx_nss;
++
+ 	if (ieee80211_ht_cap_ie_to_sta_ht_cap(sdata, sband,
+ 					      elems->ht_cap_elem,
+ 					      &sta->deflink))
+@@ -474,6 +483,11 @@ static void mesh_sta_info_init(struct ieee80211_sub_if_data *sdata,
+ 					    elems->eht_cap, elems->eht_cap_len,
+ 					    &sta->deflink);
+ 
++	if (memcmp(&vht_cap, &sta->sta.deflink.vht_cap, sizeof(vht_cap)) ||
++	    memcmp(&he_cap, &sta->sta.deflink.he_cap, sizeof(he_cap)) ||
++	    memcmp(&eht_cap, &sta->sta.deflink.eht_cap, sizeof(eht_cap)))
++		changed |= IEEE80211_RC_SUPP_RATES_CHANGED;
++
+ 	if (bw != sta->sta.deflink.bandwidth)
+ 		changed |= IEEE80211_RC_BW_CHANGED;
+ 
+@@ -486,10 +500,22 @@ static void mesh_sta_info_init(struct ieee80211_sub_if_data *sdata,
+ 		sta->sta.deflink.bandwidth = IEEE80211_STA_RX_BW_20;
+ 	}
+ 
+-	if (!test_sta_flag(sta, WLAN_STA_RATE_CONTROL))
+-		rate_control_rate_init(sta);
+-	else
++	if (test_sta_flag(sta, WLAN_STA_RATE_CONTROL)) {
+ 		rate_control_rate_update(local, sband, sta, 0, changed);
++		goto out;
++	}
++
++	/* WLAN_STA_RATE_CONTROL is never set with hardware rate control, so
++	 * tell the driver about changed capabilities of an uploaded station,
++	 * e.g. of a peer that rejoined. As in IBSS, report them as changed
++	 * supported rates. rate_control_rate_init() derives rx_nss again.
++	 */
++	rate_control_rate_init(sta);
++	if (sta->sta.deflink.rx_nss != rx_nss)
++		changed |= IEEE80211_RC_NSS_CHANGED;
++	if (changed && sta->uploaded)
++		drv_sta_rc_update(local, sdata, &sta->sta,
++				  changed | IEEE80211_RC_SUPP_RATES_CHANGED);
+ out:
+ 	spin_unlock_bh(&sta->mesh->plink_lock);
+ }
