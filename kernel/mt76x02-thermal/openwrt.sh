@@ -2,10 +2,10 @@
 #
 # mt76x0e/mt76x2e: Chiptemperatur als Thermal-Zone (Phase pre-update). TEST.
 #
-# Testpin auf v2025.1.x (adorfer 10.10.2026: "ihr koennt gern hinterher
-# zurueckrollen"); faellt der Test schlecht aus, wieder herausnehmen. Ob der
+# Testpin auf v2025.1.x (Entscheidung 10.10.2026: Zurueckrollen nach dem
+# Test moeglich); faellt der Test schlecht aus, wieder herausnehmen. Ob der
 # Patch bleibt, entscheidet der Test an C20i (MT7610E) und Mi4A Gigabit
-# (MT7612E, Gegenprobe); Auftrag adorfer 10.10.2026.
+# (MT7612E, Gegenprobe), beschlossen 10.10.2026.
 #
 # Die Datei 0001 ist ein OpenWrt-Commit, der den Paket-Patch
 # package/kernel/mt76/patches/900-wifi-mt76-mt76x02-expose-temperature-as-thermal-zone.patch

@@ -46,10 +46,11 @@ depending on the PHY ID from MMD 1. This is clearly not the cleanest
 solution, but it works reliably.
 
 Signed-off-by: Jan Hoffmann <jan@3e8.eu>
-[Backport nach Linux 5.15 (OpenWrt 23.05 / Gluon 2023.2) aus OpenWrt
- 88dcd8c303b6 "kernel: add hack to avoid killing RTL8221B PHYs",
- target/linux/generic/hack-6.18/790-...; Inhalt unveraendert, nur Kontext
- an 5.15.198 mit den OpenWrt-Patches 815-v6.4-05/06/08 und 703 angepasst.
+[Backport aus OpenWrt 88dcd8c303b6 "kernel: add hack to avoid killing
+ RTL8221B PHYs", target/linux/generic/hack-6.18/790-...; Inhalt
+ unveraendert. Urspruenglich fuer Linux 5.15 (OpenWrt 23.05 / Gluon 2023.2),
+ Kontext an 5.15.198 mit den OpenWrt-Patches 815-v6.4-05/06/08 und 703
+ angepasst. Unter OpenWrt 24.10 unveraendert als hack-6.6/791 im Bau.
  Fixes: https://github.com/openwrt/openwrt/issues/22140 - Neanderfunk]
 ---
  drivers/net/phy/phy_device.c | 15 +++++++++++++++

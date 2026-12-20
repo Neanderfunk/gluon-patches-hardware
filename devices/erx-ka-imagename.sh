@@ -8,7 +8,7 @@
 #
 # Herkunft: FirmwareConfigs (frueher firmware) b209af21ae6d08b81be7646c19d375a3b7f4979a
 # vom 09.09.2026, beim Umzug in die Patch-Repos am 27.09.2026 nicht mitgekommen;
-# nachgetragen 06.10.2026 (adorfer: Migrationsplan ist mit -ka).
+# nachgetragen 06.10.2026 (Entscheidung: Migrationsplan ist mit -ka).
 #
 #
 # Warum

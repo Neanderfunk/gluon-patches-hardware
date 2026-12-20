@@ -1,9 +1,10 @@
 From: Freifunk im Neanderland <projekt@neanderfunk.de>
-Subject: ag71xx: do not BUG() when the RX ring runs out of refilled buffers
+Subject: ag71xx: kein BUG(), wenn dem RX-Ring die nachgefuellten Buffer ausgehen
 
-On a TP-Link Archer C25 v1 (64 MB, ath9k + ath10k) under memory pressure
-the RX refill in ag71xx_ring_rx_refill() fails (napi_alloc_frag), and once
-every descriptor has been consumed the RX loop hits ag71xx_assert(0):
+Auf einem TP-Link Archer C25 v1 (64 MB, ath9k + ath10k) scheitert unter
+RAM-Druck das Nachfuellen des RX-Rings in ag71xx_ring_rx_refill()
+(napi_alloc_frag), und sobald alle Deskriptoren verbraucht sind, laeuft die
+RX-Schleife in ag71xx_assert(0):
 
   eth0: out of memory
   drivers/net/ethernet/atheros/ag71xx/ag71xx_main.c,1317: assertion failed
@@ -11,17 +12,17 @@ every descriptor has been consumed the RX loop hits ag71xx_assert(0):
   Call Trace: BUG <- ag71xx_poll <- __napi_poll <- net_rx_action <- ...
   Kernel panic - not syncing: Fatal exception in interrupt
 
-The driver already has a recovery path for exactly this case: after the
-RX loop, ag71xx_poll() finds the buffer at ring->dirty missing, prints
-"out of memory", completes NAPI and arms oom_timer, which reschedules NAPI
-to retry the refill. The assertion fires one step earlier and turns a
-temporary allocation failure into a reboot loop (about every 3 minutes on
-the C25).
+Der Treiber hat fuer genau diesen Fall schon einen Rueckweg: Nach der
+RX-Schleife findet ag71xx_poll() an ring->dirty keinen Buffer, meldet
+"out of memory", beendet NAPI und stellt oom_timer, der NAPI neu einplant,
+um das Nachfuellen erneut zu versuchen. Die Assertion greift einen Schritt
+frueher und macht aus einem voruebergehenden Allokationsfehler eine
+Reboot-Schleife (am C25 etwa alle 3 Minuten).
 
-Break out of the loop instead, with a rate-limited warning, and let the
-existing OOM path retry. While the ring is empty the MAC drops frames and
-reports an RX overflow, which ag71xx_poll() already handles by restarting
-RX once buffers are back.
+Stattdessen mit einer Warnung (rate-limited) aus der Schleife aussteigen und
+den vorhandenen OOM-Pfad den Retry machen lassen. Solange der Ring leer ist,
+verwirft der MAC Rahmen und meldet einen RX-Overflow; den behandelt
+ag71xx_poll() schon, indem es RX neu startet, sobald wieder Buffer da sind.
 
 Signed-off-by: Freifunk im Neanderland <projekt@neanderfunk.de>
 ---
@@ -32,11 +33,11 @@ Signed-off-by: Freifunk im Neanderland <projekt@neanderfunk.de>
  
  		if ((ring->dirty + ring_size) == ring->curr) {
 -			ag71xx_assert(0);
-+			/* Every descriptor went to the stack and none could be
-+			 * refilled: the page allocator failed in
-+			 * ag71xx_ring_rx_refill(). Stop here instead of BUG().
-+			 * ag71xx_poll() then takes its out-of-memory path and
-+			 * retries the refill from oom_timer.
++			/* Alle Deskriptoren gingen an den Stack, keiner liess
++			 * sich nachfuellen: Der Page-Allocator scheiterte in
++			 * ag71xx_ring_rx_refill(). Hier abbrechen statt BUG().
++			 * ag71xx_poll() nimmt dann seinen Out-of-Memory-Pfad und
++			 * versucht das Nachfuellen ueber oom_timer erneut.
 +			 */
 +			net_warn_ratelimited("%s: RX ring exhausted, waiting for refill\n",
 +					     dev->name);

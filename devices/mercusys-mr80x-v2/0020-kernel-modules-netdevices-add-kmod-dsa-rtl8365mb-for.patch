@@ -4,24 +4,26 @@ Date: Tue, 13 Oct 2026 18:25:53 +0200
 Subject: [PATCH 20/42] kernel: modules: netdevices: add kmod-dsa-rtl8365mb for
  6.6
 
-Package the upstream Realtek RTL8365MB DSA driver (RTL8365MB-VC,
-RTL8367S, RTL8367RB-VB) for the 6.6 kernel used by openwrt-24.10.
+Paketiert den Upstream-DSA-Treiber fuer Realtek RTL8365MB (RTL8365MB-VC,
+RTL8367S, RTL8367RB-VB) fuer den 6.6-Kernel von openwrt-24.10.
 
-Modelled on kmod-dsa-rtl8365mb from main (62a5280b8b68 "kernel: modules:
-netdevices: add realtek DSA modules"), but without the rtl83xx/realtek_dsa
-restructuring backports that commit carried: on 6.6 the driver still uses
-the old module layout, so the package ships the MDIO interface driver
-realtek-mdio.ko (which links against rtl8365mb.ko through the exported
-rtl8365mb_variant) together with rtl8365mb.ko and the tagger
-tag_rtl8_4.ko. The SMI interface and the RTL8366RB subdriver are switched
-off explicitly so that no new Kconfig symbol is left without a value when
-the package is selected; with the package unselected NET_DSA_REALTEK
-stays unset and the kernel configuration of other targets is unchanged.
+Nach dem Vorbild von kmod-dsa-rtl8365mb aus main (62a5280b8b68 "kernel:
+modules: netdevices: add realtek DSA modules"), aber ohne die Backports zum
+Umbau rtl83xx/realtek_dsa, die jener Commit mitbrachte: Unter 6.6 hat der
+Treiber noch die alte Modulaufteilung. Das Paket liefert daher den
+MDIO-Schnittstellentreiber realtek-mdio.ko (der ueber das exportierte
+rtl8365mb_variant gegen rtl8365mb.ko linkt) zusammen mit rtl8365mb.ko und
+dem Tagger tag_rtl8_4.ko. Die SMI-Schnittstelle und der Subtreiber
+RTL8366RB sind ausdruecklich abgeschaltet, damit kein neues Kconfig-Symbol
+ohne Wert bleibt, wenn das Paket gewaehlt ist; ohne das Paket bleibt
+NET_DSA_REALTEK ungesetzt, und die Kernel-Konfiguration anderer Targets
+aendert sich nicht.
 
-tag_rtl8_4 is listed in AUTOLOAD as well. DSA would request it through
-request_module("dsa_tag:id-24"), which kmodloader resolves via the alias
-kept in the module, but loading it at boot does not depend on the usermode
-helper. AutoLoad sorts the list, so this is not an ordering guarantee.
+tag_rtl8_4 steht auch in AUTOLOAD. DSA wuerde es per
+request_module("dsa_tag:id-24") anfordern, was kmodloader ueber den im
+Modul hinterlegten Alias aufloest; das Laden beim Booten haengt so aber
+nicht vom Usermode-Helper ab. AutoLoad sortiert die Liste, eine
+Reihenfolge ist damit nicht garantiert.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---

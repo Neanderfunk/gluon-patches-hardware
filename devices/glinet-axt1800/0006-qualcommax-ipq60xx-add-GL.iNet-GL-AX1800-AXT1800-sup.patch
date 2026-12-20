@@ -30,10 +30,11 @@ Link: https://github.com/openwrt/openwrt/pull/14950
 Signed-off-by: Robert Marko <robimarko@gmail.com>
 
 (cherry picked from commit c3f2bb7afc72a6b6af99ff466bc22d9f123e36ab)
-[Neanderfunk: backport to 24.10: uboot-envtools config lives in package/boot/uboot-envtools
-and uses ubootenv_add_uci_config; the ath11k caldata hotplug script is
-named 11-ath11-caldata; Linksys MR7350, Qihoo 360V6 and TP-Link EAP610
-hunks dropped because these boards are not in 24.10.]
+[Neanderfunk: Backport auf 24.10: Die Konfiguration von uboot-envtools liegt in
+package/boot/uboot-envtools und nutzt ubootenv_add_uci_config; das
+Caldata-Hotplug-Skript fuer ath11k heisst 11-ath11-caldata; die Hunks fuer
+Linksys MR7350, Qihoo 360V6 und TP-Link EAP610 fehlen, weil es diese Boards
+in 24.10 nicht gibt.]
 ---
  .../uboot-envtools/files/qualcommax_ipq60xx   |   2 +
  package/firmware/ipq-wifi/Makefile            |   4 +

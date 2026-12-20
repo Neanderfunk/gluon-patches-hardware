@@ -3,23 +3,23 @@ From: adorfer <adorferen@gmail.com>
 Date: Tue, 13 Oct 2026 18:43:27 +0200
 Subject: [PATCH 12/42] qualcommax: ipq50xx: add base-files skeleton
 
-Add the board-independent part of the ipq50xx base-files as they were in
-OpenWrt main on Linux 6.6 (8dbbca029d^), without any device entries:
+Fuegt den board-unabhaengigen Teil der ipq50xx-base-files hinzu, wie er in
+OpenWrt main unter Linux 6.6 war (8dbbca029d^), ohne Geraeteeintraege:
 
-- etc/board.d/01_leds, 02_network: empty board cases
-- etc/hotplug.d/firmware/11-ath11k-caldata: the IPQ5018 (AHB), QCN6122
-  (AHB) and QCN9074 (PCI) caldata paths, with the PCI path already updated
-  for the fixed PCI domain (cfbfdd9ca6)
-- lib/upgrade/platform.sh: PART_NAME, metadata check, RAMFS_COPY_* and the
-  generic remove_oem_ubi_volume() helper, falling back to
+- etc/board.d/01_leds, 02_network: leere Board-Faelle
+- etc/hotplug.d/firmware/11-ath11k-caldata: die Caldata-Pfade fuer IPQ5018
+  (AHB), QCN6122 (AHB) und QCN9074 (PCI), der PCI-Pfad schon auf die feste
+  PCI-Domain umgestellt (cfbfdd9ca6)
+- lib/upgrade/platform.sh: PART_NAME, Pruefung der Metadaten, RAMFS_COPY_*
+  und die allgemeine Hilfsfunktion remove_oem_ubi_volume(), Rueckfall auf
   default_do_upgrade
 
-Devices add their cases on top. The device-specific files of main
-(03_set_oem_name, init.d/bootcount, elecom.sh, glinet-upgrade.sh and the
-Linksys helpers) are not included.
+Die Geraete setzen ihre Faelle darauf. Die geraetespezifischen Dateien aus
+main (03_set_oem_name, init.d/bootcount, elecom.sh, glinet-upgrade.sh und
+die Linksys-Helfer) sind nicht dabei.
 
-Sources: 398f4a9737, 9a7192c08e, b6fa124bdf, cfbfdd9ca6, 7b401a9d95
-(George Moussalem, Robert Marko and others).
+Quellen: 398f4a9737, 9a7192c08e, b6fa124bdf, cfbfdd9ca6, 7b401a9d95
+(George Moussalem, Robert Marko und andere).
 ---
  .../ipq50xx/base-files/etc/board.d/01_leds    | 16 ++++++++
  .../ipq50xx/base-files/etc/board.d/02_network | 18 +++++++++

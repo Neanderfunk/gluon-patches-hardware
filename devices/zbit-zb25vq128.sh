@@ -6,10 +6,10 @@
 # Unter Kernel 6.6 wuerde der generische SFDP-Rueckfall (spi-nor-generic) den
 # Chip vermutlich auch ohne Eintrag erkennen. Mangels Geraet ist das nicht
 # pruefbar; der explizite Eintrag haelt das Verhalten bei, das unter 5.15 im
-# Feld lief (Entscheidung adorfer 27.09.2026). Portierung auf 6.6 siehe
+# Feld lief (Entscheidung 27.09.2026). Portierung auf 6.6 siehe
 # Patchkopf.
 #
-# Wird bis auf Weiteres mitgefuehrt (adorfer 03.10.2026): Er kostet nichts,
+# Wird bis auf Weiteres mitgefuehrt (Entscheidung 03.10.2026): Er kostet nichts,
 # und ein X5000R mit Zbit-Flash zum Testen ist praktisch nicht zu bekommen.
 # Das ist kein offener Pruefpunkt; erst ein Kernel-Sprung, an dem er nicht
 # mehr greift, ist Anlass, ihn anzusehen.

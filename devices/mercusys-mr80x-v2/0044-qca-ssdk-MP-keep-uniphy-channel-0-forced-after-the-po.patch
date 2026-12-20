@@ -4,10 +4,10 @@ Date: Sat, 17 Oct 2026 06:23:58 +0200
 Subject: [PATCH] qca-ssdk: MP: keep uniphy channel 0 forced after the port
  reset
 
-With forced-speed on port 2 (MR80X v2: RTL8367S on SGMII) the uniphy
-channel ended up in autoneg after adpt_mp_gcc_uniphy_port_reset() and
-never got link, so no frame passed between eth0 and the switch.
-Re-apply the force bit after reset and calibration.
+Mit forced-speed an Port 2 (MR80X v2: RTL8367S an SGMII) stand der
+uniphy-Kanal nach adpt_mp_gcc_uniphy_port_reset() auf Autoneg und bekam nie
+Link, zwischen eth0 und Switch ging kein Rahmen durch. Das Force-Bit nach
+Reset und Kalibrierung erneut setzen.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -24,17 +24,17 @@ index 0000000000..fcbbe298f5
 +From: adorfer <adorferen@gmail.com>
 +Subject: [PATCH] MP: uniphy: keep channel 0 forced after the port reset
 +
-+With forced-speed on port 2 the uniphy channel must run without in-band
-+autoneg. The force bit is written before adpt_mp_gcc_uniphy_port_reset(),
-+and afterwards channel 0 is back to autoneg (0x844). Against a RTL8367S
-+SerDes, which sends no SGMII autoneg, the channel then never gets link:
-+the switch CPU port transmits, eth0 receives nothing, and the switch
-+sees nothing from eth0.
++Mit forced-speed an Port 2 muss der uniphy-Kanal ohne In-Band-Autoneg
++laufen. Das Force-Bit wird vor adpt_mp_gcc_uniphy_port_reset() geschrieben,
++danach steht Kanal 0 wieder auf Autoneg (0x844). Gegen einen RTL8367S-
++SerDes, der kein SGMII-Autoneg sendet, bekommt der Kanal dann nie Link:
++Der CPU-Port des Switch sendet, eth0 empfaengt nichts, und der Switch
++sieht nichts von eth0.
 +
-+Set the force bit again once the reset and the calibration are done.
-+Measured on a Mercusys MR80X v2 (IPQ5018, RTL8367S on SGMII): channel 0
-+status goes from 0x60 to 0xe0 (link, full duplex, 1000) and traffic
-+passes both ways.
++Das Force-Bit erneut setzen, sobald Reset und Kalibrierung durch sind.
++Gemessen an einem Mercusys MR80X v2 (IPQ5018, RTL8367S an SGMII): Der
++Status von Kanal 0 geht von 0x60 auf 0xe0 (Link, Vollduplex, 1000), und
++Verkehr geht in beide Richtungen.
 +
 +Signed-off-by: adorfer <adorferen@gmail.com>
 +---
@@ -44,13 +44,13 @@ index 0000000000..fcbbe298f5
 + 		ssdk_mp_raw_clock_set(index + 1, UNIPHY_TX, clock);
 + 	}
 + 
-++	/* adpt_mp_uniphy_mode_ctrl_set() set the force bit before the gcc
-++	 * port reset above, yet afterwards channel 0 reads back with autoneg
-++	 * enabled and the force bit clear (0x844 on a Mercusys MR80X v2).
-++	 * A forced-speed port has no in-band autoneg on the far side (here
-++	 * a RTL8367S SerDes), so the channel never reports link and no frame
-++	 * passes. Force it again; the adapter reset in
-++	 * adpt_mp_port_mac_speed_set() follows.
+++	/* adpt_mp_uniphy_mode_ctrl_set() hat das Force-Bit vor dem gcc-Port-
+++	 * Reset oben gesetzt, danach liest sich Kanal 0 aber mit Autoneg an und
+++	 * geloeschtem Force-Bit zurueck (0x844 an einem Mercusys MR80X v2).
+++	 * Ein Port mit forced-speed hat auf der Gegenseite kein In-Band-Autoneg
+++	 * (hier ein RTL8367S-SerDes), der Kanal meldet also nie Link, und kein
+++	 * Rahmen geht durch. Deshalb erneut forcen; der Adapter-Reset in
+++	 * adpt_mp_port_mac_speed_set() folgt.
 ++	 */
 ++	if (hsl_port_feature_get(dev_id, SSDK_PHYSICAL_PORT2, PHY_F_FORCE)) {
 ++		union uniphy_channel0_input_output_4_u ch0;

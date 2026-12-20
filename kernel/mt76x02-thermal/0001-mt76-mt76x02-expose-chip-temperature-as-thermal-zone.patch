@@ -1,7 +1,7 @@
 From 64f26b798af3c01cb5dd74d5c5692e70532d306d Mon Sep 17 00:00:00 2001
 From: Neanderfunk <projekt@neanderfunk.de>
 Date: Sat, 10 Oct 2026 21:00:00 +0200
-Subject: [PATCH] mt76: mt76x02: expose chip temperature as thermal zone (Test)
+Subject: [PATCH] mt76: mt76x02: Chiptemperatur als Thermal-Zone melden (Test)
 
 Paket-Patch 900 fuer mt76 2025.11.06~eb567bc7: MT7610E/MT7612E melden
 ihre Chiptemperatur als Thermal-Zone mt76x0_phyN/mt76x2_phyN.
@@ -19,24 +19,24 @@ index 0000000..4c0873b
 @@ -0,0 +1,171 @@
 +From: Neanderfunk <projekt@neanderfunk.de>
 +Date: Sat, 10 Oct 2026 21:00:00 +0200
-+Subject: [PATCH] wifi: mt76: mt76x02: expose chip temperature as thermal zone
++Subject: [PATCH] wifi: mt76: mt76x02: Chiptemperatur als Thermal-Zone melden
 +
-+mt76x0 (every 4 s) and mt76x2 (every second) read their on-chip sensor
-+in the calibration work, but never expose it. mt76x0 only keeps the
-+value when it moved by more than 30 degrees (it is a recalibration
-+trigger), so debugfs "temperature" is useless as a reading.
-+mt76x2 only reads it when the EEPROM enables temperature TX ALC and
-+an external PA (mt76x2_get_temp_comp); other boards get no reading.
++mt76x0 (alle 4 s) und mt76x2 (jede Sekunde) lesen ihren Sensor auf dem
++Chip in der Kalibrierung (Work), geben den Wert aber nirgends heraus.
++mt76x0 behaelt ihn nur, wenn er sich um mehr als 30 Grad bewegt hat (er
++loest eine Neukalibrierung aus); debugfs "temperature" taugt deshalb nicht.
++mt76x2 liest ihn nur, wenn das EEPROM Temperatur-TX-ALC und einen externen
++PA einschaltet (mt76x2_get_temp_comp); andere Boards bekommen keinen Wert.
 +
-+Keep the last reading in cal.temp_now and register a trip-less thermal
-+zone "mt76x0_phyN" / "mt76x2_phyN" for the PCIe variants. Nothing polls
-+it; the value is the cached one from the calibration work and -EAGAIN is
-+returned while the radio is down or no reading exists yet (mt76x0 with
-+TSSI enabled does not use the sensor path).
++Den letzten Messwert in cal.temp_now halten und fuer die PCIe-Varianten
++eine Thermal-Zone ohne Trips "mt76x0_phyN" / "mt76x2_phyN" registrieren.
++Nichts pollt sie; der Wert ist der zwischengespeicherte aus der
++Kalibrierung, und -EAGAIN kommt zurueck, solange das Radio aus ist oder es
++noch keinen Wert gibt (mt76x0 mit TSSI nutzt den Sensorpfad nicht).
 +
-+A thermal zone instead of hwmon because CONFIG_THERMAL is built in on
-+the ramips targets, while hwmon would need kmod-hwmon-core on 64 MB
-+devices.
++Eine Thermal-Zone statt hwmon, weil CONFIG_THERMAL auf den ramips-Targets
++fest eingebaut ist, waehrend hwmon auf 64-MB-Geraeten kmod-hwmon-core
++braeuchte.
 +
 +Signed-off-by: Neanderfunk <projekt@neanderfunk.de>
 +---
@@ -83,7 +83,7 @@ index 0000000..4c0873b
 + 	s8 temp_vco;
 + 	s8 temp;
 + 
-++	/* last sensor reading, for the thermal zone */
+++	/* letzter Sensorwert, fuer die Thermal-Zone */
 ++	s8 temp_now;
 ++	bool temp_now_valid;
 ++
@@ -118,7 +118,7 @@ index 0000000..4c0873b
 ++{
 ++	struct mt76x02_dev *dev = thermal_zone_device_priv(tz);
 ++
-++	/* the sensor is only read by the calibration work */
+++	/* den Sensor liest nur die Kalibrierung (Work) */
 ++	if (!test_bit(MT76_STATE_RUNNING, &dev->mphy.state) ||
 ++	    !dev->cal.temp_now_valid)
 ++		return -EAGAIN;

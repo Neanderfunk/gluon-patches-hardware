@@ -3,10 +3,10 @@ From: adorfer <adorferen@gmail.com>
 Date: Tue, 13 Oct 2026 18:43:47 +0200
 Subject: [PATCH 14/42] uboot-envtools: qualcommax: add ipq50xx skeleton
 
-Add the qualcommax_ipq50xx defaults script without device entries, in the
-layout used by OpenWrt main on Linux 6.6 (8dbbca029d^, there under
-package/boot/uboot-tools/uboot-envtools/files/). Devices add their
-U-Boot environment location on top.
+Fuegt das Skript qualcommax_ipq50xx mit den Vorgaben hinzu, ohne
+Geraeteeintraege, im Aufbau von OpenWrt main unter Linux 6.6 (8dbbca029d^,
+dort unter package/boot/uboot-tools/uboot-envtools/files/). Die Geraete
+tragen darauf ein, wo ihr U-Boot-Environment liegt.
 ---
  .../boot/uboot-envtools/files/qualcommax_ipq50xx | 16 ++++++++++++++++
  1 file changed, 16 insertions(+)

@@ -11,7 +11,7 @@
 # (Cudy TR3000/WR3000*, M30/M60, MR90X, ...). Kandidat gegen die TX-Timeouts
 # "transmit queue 0 timed out" auf MT7981 (openwrt#21319, unser TR3000-Fall
 # openwrt#17505); dass es die Ursache ist, ist nicht belegt.
-# Testpin auf v2025.1.x (adorfer 13.10.2026); Validierung ueber eth_tx_stall
+# Testpin auf v2025.1.x (Entscheidung 13.10.2026); Validierung ueber eth_tx_stall
 # und Remote-Syslog, bei Problemen wieder herausnehmen.
 #
 # Legt den Patch nur ab: OpenWrt wendet target/linux/generic/hack-6.6/ beim

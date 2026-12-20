@@ -3,8 +3,9 @@
 # Zyxel NWA90AX / NWA90AX Pro: Gluon-Geraeteeintrag (Phase post-update).
 #
 # Prueft zuerst, dass "make update" die OpenWrt-Seite (openwrt.sh, Phase
-# pre-update) wirklich eingespielt hat, und traegt dann das Geraet in
-# targets/ramips-mt7621 ein.
+# pre-update) wirklich eingespielt hat, und traegt dann die Geraete als
+# Aliase ein: NWA90AX in targets/ramips-mt7621 (zyxel-nwa50ax), NWA90AX Pro
+# in targets/mediatek-filogic (zyxel-nwa50ax-pro).
 #
 # Aufruf aus dem Gluon-Verzeichnis, so wie apply.sh es tut.
 

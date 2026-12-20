@@ -13,10 +13,12 @@
 # Seite, die den Eintrag haelt, wenn sie ath11k hat (bei uns MR80X v2,
 # IPQ5018), und Peers, die ohne HT neu beitreten.
 #
-# Im Labor (21_dias, 25./26.11.2026) verlor der MR80X v2 ede0 auch mit dem
+# Im Testaufbau (25./26.11.2026) verlor ein MR80X v2 auch mit dem
 # mac80211-Patch immer wieder den Unicast zu Nachbarn; linkcheck
 # (mesh_peer_unicast) loeschte den Stationseintrag, und der Peer blieb danach
-# oft weiter stumm. Ob dieser Patch das behebt, ist noch zu messen.
+# oft weiter stumm. Mit beiden Patches (Test 26.11.2026, Bau 26112601bro)
+# waren nach 5 Neustarts jeweils sofort 959 von 960 Mesh-Strecken per Unicast
+# erreichbar; Einzelheiten in devices/mercusys-mr80x-v2/README.md.
 #
 # Legt den Patch nur ab: das mac80211-Paket wendet patches/ath11k/ beim Bau
 # selbst an. Geprueft 26.11.2026: greift ohne Fuzz (nur Zeilenversatz) auf

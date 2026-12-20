@@ -16,16 +16,17 @@
 # post-update: "make update" setzt die Module neu auf.
 #
 # Bricht beim ersten fehlgeschlagenen Skript ab. Einzelne Skripte lassen sich
-# genauso allein aufrufen; die Reihenfolge unten ist nur dort wichtig, wo die
-# README eine Abhaengigkeit nennt.
+# genauso allein aufrufen, muessen dann aber die Reihenfolge einhalten, die die
+# README unter "Abhaengigkeiten" nennt.
 
 set -o errexit -o nounset -o pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# OpenWrt-Backports neuer Geraete (01.10.2026): legen ihre Commits unter
-# patches/openwrt ab, "make update" spielt sie per git am ein. Praefixe 5100 bis
-# 5600 legen die Reihenfolge fest (M3000 v2 setzt auf AP3000 Wall auf).
+# OpenWrt-Backports und Paket-Patches: legen ihre Commits unter
+# patches/openwrt ab, "make update" spielt sie per git am ein. Die Praefixe
+# (5100 bis 6000) legen die Reihenfolge fest, nicht diese Liste (M3000 v2 5600
+# setzt auf AP3000 Wall 5300 auf, GL.iNet 6000 auf ipq50xx 5700).
 PRE_UPDATE=(
   devices/aruba-ap-32x/openwrt.sh             # Aruba AP-324/325 (ipq806x, aus 25.12)
   devices/zyxel-nwa90ax/openwrt.sh            # Zyxel NWA90AX und NWA90AX Pro (aus 25.12)
@@ -42,8 +43,9 @@ PRE_UPDATE=(
   kernel/mpc85xx-simpleimage-loader/openwrt.sh # mpc85xx: Loader-Adressen BR200-WP/HiveAP-330/WS-AP3715i (Nachbau #25257; #25541 upstream)
 )
 
-# Reihenfolge wie im Neanderfunk-Bau. Die Skripte sind voneinander
-# unabhaengig.
+# Reihenfolge wie im Neanderfunk-Bau. Einige Skripte setzen auf andere auf
+# (Kontextzeilen im Patch), siehe die Kommentare hinter den Eintraegen und die
+# README unter "Abhaengigkeiten".
 POST_UPDATE=(
   devices/zbit-zb25vq128.sh                   # Zbit-Flash des Totolink X5000R (Kernel-Patch)
   devices/add-nanopi-r2c.sh                   # FriendlyElec NanoPi R2C
@@ -62,7 +64,7 @@ POST_UPDATE=(
   devices/zyxel-nwa90ax/targets.sh
   devices/cudy-ap3000-wall-v1/targets.sh
   devices/cudy-wr3000u-v1/targets.sh
-  devices/tplink-eap620-hd-v1/targets.sh
+  devices/tplink-eap620-hd-v1/targets.sh      # nach additionaltargets.sh (Kontext: Eintrag WAX218)
   devices/cudy-m3000-v2-yt8821/targets.sh
   devices/mercusys-mr80x-v2/targets.sh
   targets/filogic-mt7986.sh                   # MT7986-Geraete aus OpenWrt 24.10, nur Gluon-Eintraege (nach zyxel-nwa90ax/targets.sh)

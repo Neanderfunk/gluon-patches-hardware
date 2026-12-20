@@ -1,6 +1,6 @@
 # squashfs-Blockgroesse je Geraet fuer das Target ath79, in KiB.
 #
-# Wird von patches/squashfs-blocksize-per-device.sh nach
+# Wird von parked/squashfs-blocksize-per-device.sh nach
 # openwrt/target/linux/ath79/image/squashfs-blocksize.mk kopiert und dort von
 # include/image.mk gelesen (openwrt-squashfs-blocksize-per-device.patch).
 # Schluessel ist der OpenWrt-Geraetename (zweites Argument von device() in

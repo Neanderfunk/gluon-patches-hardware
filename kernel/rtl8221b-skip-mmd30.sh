@@ -2,8 +2,9 @@
 #
 # Kernel: beim Suchen nach C45-PHYs MMD 30 des RTL8221B nicht lesen. Das
 # Lesen legt den PHY lahm, sobald er einen Link hat (Kabel beim Booten
-# gesteckt), bis zum Hardware-Reset. Backport aus OpenWrt 88dcd8c303b6 nach
-# 5.15; Einzelheiten im Patchkopf.
+# gesteckt), bis zum Hardware-Reset. Backport aus OpenWrt 88dcd8c303b6,
+# urspruenglich fuer 5.15, unter 6.6 unveraendert als hack-6.6/791;
+# Einzelheiten im Patchkopf.
 #
 # Legt den Patch nur ab: OpenWrt wendet target/linux/generic/hack-6.6/ beim
 # Kernel-Bau selbst an.

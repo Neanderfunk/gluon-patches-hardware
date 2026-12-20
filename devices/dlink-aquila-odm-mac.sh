@@ -5,7 +5,7 @@
 # festen Zelle.
 #
 # OpenWrt liest die MAC fest ab Odm 0x81. Odm ist aber eine Liste von
-# Eintraegen unterschiedlicher Laenge; am Testplatz-M60 (29.09.2026) beginnt
+# Eintraegen unterschiedlicher Laenge; an einem M60 (29.09.2026) beginnt
 # der MAC-Eintrag erst bei 0x83. Der Knoten las 06:00:dc:ea:e7:ae statt
 # dc:ea:e7:ae:b4:82, Knoten-ID und Adressen passten nicht zum Aufkleber und
 # waeren zwischen Geraeten nicht eindeutig. Ursache: Geraete aus

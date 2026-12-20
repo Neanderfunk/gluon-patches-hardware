@@ -25,8 +25,8 @@ qualcommax-ipq807x, `factory = false`; einziger Port wird `single`
 label_mac greift **[geprüft]**.
 
 **Target**: qualcommax-ipq807x ist in Gluons targets.mk aktiv und in
-unserer targets.conf seit 01.10.2026 eingeschaltet (FirmwareConfigs 17c319e,
-adorfer).
+unserer targets.conf seit 01.10.2026 eingeschaltet (FirmwareConfigs
+17c319e).
 
 **Flashen** (Commit-Text): Serial (JP1, R58 und R62 brücken), U-Boot mit
 Ctrl+B anhalten, Initramfs `…-initramfs-uImage.itb` per TFTP nach 0x44000000,

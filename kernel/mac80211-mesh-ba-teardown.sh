@@ -4,7 +4,7 @@
 # ESTAB verlaesst (Florian Maurer, upstream noch offen, wireless-next,
 # patchwork 15005879).
 #
-# Fehlerbild im Feld (25.11.2026, MR80X v2 im 21_dias-Labor): Ein Knoten
+# Fehlerbild im Feld (25.11.2026, MR80X v2 im Testaufbau): Ein Knoten
 # startet neu, sein Nachbar behaelt den alten Stationseintrag (Plink bleibt
 # ESTAB) und damit die alte RX-Reorder-Sitzung. Der neu gestartete Knoten
 # zaehlt seine Sequenznummern ab 0, der Nachbar verwirft dessen Unicast auf

@@ -1,21 +1,22 @@
 From: Freifunk im Neanderland <projekt@neanderfunk.de>
 Date: Tue, 30 Sep 2026 00:00:00 +0200
-Subject: [PATCH] nvmem: add layout for D-Link Odm factory data
+Subject: [PATCH] nvmem: Layout fuer die Odm-Werksdaten von D-Link
 
-D-Link AQUILA PRO AI devices (M30, M60) keep their factory data in the
-"Odm" partition: from offset 0x20 a list of variable-length records
-<id> <attr[2]> 0x80 <le16 len> <data>. The base MAC address is the record
-with id 0x30 and length 6.
+Die D-Link AQUILA PRO AI (M30, M60) legen ihre Werksdaten in der Partition
+"Odm" ab: ab Offset 0x20 eine Liste von Eintraegen variabler Laenge,
+<id> <attr[2]> 0x80 <le16 len> <data>. Die Basis-MAC ist der Eintrag mit der
+ID 0x30 und der Laenge 6.
 
-OpenWrt reads it with a fixed-layout cell at offset 0x81. The offset is
-not stable: on a M60 A1 checked on 2026-09-29 the MAC record data starts
-at 0x83 (the records in front differ in length), so the fixed cell reads
-the two length bytes plus four MAC bytes (06:00:dc:ea:e7:ae instead of
-dc:ea:e7:ae:b4:82). Node ID and addresses then do not match the label
-and are not unique.
+OpenWrt liest sie mit einer festen Cell (fixed-layout) an Offset 0x81. Der
+Offset ist nicht stabil: An einer am 29.09.2026 geprueften M60 A1 beginnen
+die Daten des MAC-Eintrags bei 0x83 (die Eintraege davor sind anders lang),
+die feste Cell liest also die zwei Laengenbytes und vier MAC-Bytes
+(06:00:dc:ea:e7:ae statt dc:ea:e7:ae:b4:82). Knoten-ID und Adressen passen
+dann nicht zum Aufkleber und sind nicht eindeutig.
 
-This layout walks the records and exposes the MAC as cell "macaddr" with
-one cell argument that is added to the base address, like "mac-base".
+Dieses Layout geht die Eintraege durch und stellt die MAC als Cell "macaddr"
+bereit, mit einem Cell-Argument, das wie bei "mac-base" auf die
+Basisadresse addiert wird.
 
 ---
 diff -ruN a/drivers/nvmem/layouts/Kconfig b/drivers/nvmem/layouts/Kconfig
@@ -50,20 +51,20 @@ diff -ruN a/drivers/nvmem/layouts/dlink-odm.c b/drivers/nvmem/layouts/dlink-odm.
 @@ -0,0 +1,140 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
-+ * NVMEM layout driver for the "Odm" factory data partition of D-Link
-+ * AQUILA PRO AI devices (M30, M60).
++ * NVMEM-Layout-Treiber fuer die Werksdaten-Partition "Odm" der D-Link
++ * AQUILA PRO AI (M30, M60).
 + *
-+ * From offset 0x20 on, Odm holds a list of variable-length records:
++ * Ab Offset 0x20 enthaelt Odm eine Liste von Eintraegen variabler Laenge:
 + *
 + *   u8 id, u8 attr[2], u8 marker (0x80), __le16 len, u8 data[len]
 + *
-+ * The base MAC address is the record with id 0x30 and len 6. Its offset
-+ * differs between units because the records in front of it (serial
-+ * numbers, identifiers) differ in length, so a fixed-layout cell does not
-+ * work reliably.
++ * Die Basis-MAC ist der Eintrag mit id 0x30 und len 6. Sein Offset ist von
++ * Geraet zu Geraet verschieden, weil die Eintraege davor (Seriennummern,
++ * Kennungen) unterschiedlich lang sind; eine Cell im fixed-layout arbeitet
++ * deshalb nicht zuverlaessig.
 + *
-+ * Provides the cell "macaddr" with one cell argument: the argument is
-+ * added to the base MAC address, as with "mac-base" fixed-layout cells.
++ * Stellt die Cell "macaddr" mit einem Cell-Argument bereit: Das Argument wird
++ * auf die Basis-MAC addiert, wie bei "mac-base"-Cells im fixed-layout.
 + */
 +#include <linux/etherdevice.h>
 +#include <linux/nvmem-consumer.h>

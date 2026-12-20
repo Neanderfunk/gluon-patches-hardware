@@ -26,13 +26,14 @@ reported at all so far.
 
 Signed-off-by: Florian Maurer <fmaurer@disroot.org>
 Link: https://patchwork.kernel.org/project/linux-wireless/patch/14930301/
-[Neanderfunk: backport to backports 6.12.96, on top of 980. 6.12 has
- drv_sta_rc_update() and rate_control_rate_init(sta) instead of the link
- variants, and no ieee80211_sta_init_nss_bw_capa(): rx_nss is derived in
- rate_control_rate_init(), so it is compared after that call, as in
- ieee80211_update_sta_info(). NSS changes are therefore only reported on
- the hardware rate control path; the software path is unchanged apart
- from IEEE80211_RC_SUPP_RATES_CHANGED for VHT/HE/EHT changes.]
+[Neanderfunk: Backport auf backports 6.12.96, auf 980 aufsetzend. 6.12 hat
+ drv_sta_rc_update() und rate_control_rate_init(sta) statt der
+ link-Varianten und kein ieee80211_sta_init_nss_bw_capa(): rx_nss wird in
+ rate_control_rate_init() abgeleitet und deshalb erst nach diesem Aufruf
+ verglichen, wie in ieee80211_update_sta_info(). NSS-Aenderungen werden
+ daher nur auf dem Pfad mit Hardware-Ratensteuerung gemeldet; der
+ Software-Pfad bleibt unveraendert bis auf IEEE80211_RC_SUPP_RATES_CHANGED
+ bei geaenderten VHT/HE/EHT-Faehigkeiten.]
 ---
 diff --git a/net/mac80211/mesh_plink.c b/net/mac80211/mesh_plink.c
 index 9d7b5a3..423af51 100644

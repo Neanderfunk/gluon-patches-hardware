@@ -1,5 +1,5 @@
 From 5debade9b32c7610613a006cebf9de597b5bcc63 Mon Sep 17 00:00:00 2001
-From: adorfer <adorferen@gmail.com>
+From: Chukun Pan <amadeus@jmu.edu.cn>
 Date: Sun, 18 Oct 2026 01:57:35 +0200
 Subject: [PATCH 3/6] qualcommax: backport some upstream dts changes
 
@@ -11,8 +11,8 @@ Link: https://github.com/openwrt/openwrt/pull/14950
 Signed-off-by: Robert Marko <robimarko@gmail.com>
 (cherry picked from commit eb9e0f2cffd81d2028dec420fa9adcdf0da05c5c)
 
-[Neanderfunk: 0084 without the ipq5018.dtsi hunk; the ipq50xx backport
-already carries it as 0082-v6.13-arm64-dts-qcom-ipq5018-change-labels-to-lower-case.patch.]
+[Neanderfunk: 0084 ohne den Hunk fuer ipq5018.dtsi; die ipq50xx-Serie bringt
+ihn schon als 0082-v6.13-arm64-dts-qcom-ipq5018-change-labels-to-lower-case.patch mit.]
 ---
  .../arm64/boot/dts/qcom/ipq6018-cp-cpu.dtsi   |   8 +-
  .../arm64/boot/dts/qcom/ipq8074-ac-cpu.dtsi   |  48 +--

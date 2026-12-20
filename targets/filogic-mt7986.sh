@@ -2,7 +2,7 @@
 #
 # MT7986-Geraete aus OpenWrt 24.10, die Gluon 2025.1 nicht fuehrt (Phase
 # post-update). Nur Gluon-Eintraege: die Profile hat OpenWrt 24.10 schon.
-# Bei uns ungetestet; deshalb nur auf dem Zweig v2025.1.x-next.
+# Bei uns ungetestet.
 #
 # Der Patch haengt einen Block ans Ende von targets/mediatek-filogic und hat
 # als Kontext den Eintrag zyxel-nwa50ax-pro samt Alias aus

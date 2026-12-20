@@ -6,7 +6,7 @@
  })
 +
 +
-+-- Neanderfunk (gluon-patches-hardware, Zweig v2025.1.x-next): MT7986-Geraete,
++-- Neanderfunk (gluon-patches-hardware, Zweig v2025.1.x): MT7986-Geraete,
 +-- deren Profil OpenWrt 24.10 schon hat. Bei uns ungetestet. Image-Arten nach
 +-- profiles.json von OpenWrt 24.10.4 bzw. 24.10.8.
 +

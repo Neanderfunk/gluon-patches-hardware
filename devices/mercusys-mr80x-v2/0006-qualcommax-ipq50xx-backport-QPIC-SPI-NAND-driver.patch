@@ -3,22 +3,23 @@ From: adorfer <adorferen@gmail.com>
 Date: Tue, 13 Oct 2026 18:42:22 +0200
 Subject: [PATCH 06/42] qualcommax: ipq50xx: backport QPIC SPI-NAND driver
 
-Bring the Qualcomm QPIC SPI-NAND driver (spi-qpic-snand, upstream v6.15)
-and the shared qpic_common code (upstream v6.14) to the 6.6 kernel of
-qualcommax, as used by OpenWrt main for ipq50xx while it was on 6.6
-(8dbbca029d^: generic/backport-6.6/413-*, 415-*, 416-v6.15-*, 416-v6.16-08).
+Bringt den Qualcomm-QPIC-SPI-NAND-Treiber (spi-qpic-snand, upstream v6.15)
+und den gemeinsamen qpic_common-Code (upstream v6.14) auf den 6.6-Kernel
+von qualcommax, so wie OpenWrt main ihn fuer ipq50xx nutzte, solange es auf
+6.6 war (8dbbca029d^: generic/backport-6.6/413-*, 415-*, 416-v6.15-*,
+416-v6.16-08).
 
-Differences to OpenWrt main:
-- The patches live in qualcommax/patches-6.6 instead of generic/, so no
-  other 6.6 target (ipq40xx, ipq806x, ...) is touched.
-- The qcom_nandc rework (413-01, 413-02, the qcom_nandc.c parts of 413-03,
-  413-04, and 414) is left out. qcom_nandc.c (raw NAND, used by ipq807x)
-  stays byte-identical and keeps its private copy of the helpers;
-  qpic_common.o is built only for CONFIG_SPI_QPIC_SNAND.
+Unterschiede zu OpenWrt main:
+- Die Patches liegen in qualcommax/patches-6.6 statt in generic/, kein
+  anderes 6.6-Target (ipq40xx, ipq806x, ...) wird angefasst.
+- Der Umbau von qcom_nandc (413-01, 413-02, die qcom_nandc.c-Teile von
+  413-03, 413-04 und 414) bleibt draussen. qcom_nandc.c (raw NAND, von
+  ipq807x genutzt) bleibt byte-gleich und behaelt seine eigene Kopie der
+  Hilfsfunktionen; qpic_common.o wird nur fuer CONFIG_SPI_QPIC_SNAND gebaut.
 
-Sources: 4b6886d9fd, 24db75d242, 80244360ae (Christian Marangi, Robert
-Marko), c5e359a236 (George Moussalem). The upstream patches keep their
-original headers; adapted ones carry a [Neanderfunk: ...] note.
+Quellen: 4b6886d9fd, 24db75d242, 80244360ae (Christian Marangi, Robert
+Marko), c5e359a236 (George Moussalem). Die Upstream-Patches behalten ihre
+Original-Koepfe, angepasste tragen einen Vermerk [Neanderfunk: ...].
 ---
  ...14-mtd-nand-Add-qpic_common-API-file.patch | 1257 ++++++++++++
  ...nand-qcom-use-FIELD_PREP-and-GENMASK.patch |   76 +

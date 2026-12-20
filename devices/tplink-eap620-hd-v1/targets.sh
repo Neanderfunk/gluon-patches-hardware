@@ -4,7 +4,8 @@
 #
 # Prueft zuerst, dass "make update" die OpenWrt-Seite (openwrt.sh, Phase
 # pre-update) wirklich eingespielt hat, und traegt dann das Geraet in
-# targets/qualcommax-ipq807x ein.
+# targets/qualcommax-ipq807x ein. Muss nach targets/additionaltargets.sh
+# laufen: Kontext ist der Eintrag netgear-wax218 aus dessen Patch.
 #
 # Aufruf aus dem Gluon-Verzeichnis, so wie apply.sh es tut.
 

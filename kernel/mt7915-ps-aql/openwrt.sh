@@ -4,7 +4,7 @@
 #
 # Herkunft: freifunk-gluon/gluon PR #3673 (Merge 2bfae3d6, 13.03.2026, David
 # Bauer), damals noch auf OpenWrt 24.10 (5774c8b, gleiches mt76 eb567bc7 wie
-# unser Pin a1ea57bd). Die sechs Dateien 0013-0018 sind dort unveraendert
+# unser Pin 34fa4b1a). Die sechs Dateien 0013-0018 sind dort unveraendert
 # entnommen. Sie legen im OpenWrt-Baum neue Paket-Patches ab:
 #   mt76      800 TXQ nicht zurueckgeben, wenn die Nicht-AQL-Grenze erreicht ist
 #             805 mt7915: Power-Save-Zustand mit der WA-Firmware abgleichen
@@ -22,7 +22,7 @@
 # Cudy TR3000/WR3000*/M3000, MR90X). Eine reine mt76-Fassung (be3aad4c) wurde
 # upstream wegen nicht aufwachender PS-Stationen zurueckgenommen
 # (openwrt/mt76#1068); die Gluon-Fassung bringt den mac80211-Teil mit.
-# Uebernommen auf Ansage adorfer 03.10.2026 (Review U1).
+# Uebernommen nach Entscheidung 03.10.2026.
 #
 # Geprueft 03.10.2026: alle sechs Dateien und die daraus entstehenden
 # Paket-Patches greifen ohne Fuzz auf mt76 2025.11.06~eb567bc7 und

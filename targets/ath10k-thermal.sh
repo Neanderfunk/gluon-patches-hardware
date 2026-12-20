@@ -2,8 +2,8 @@
 #
 # ath10k: CONFIG_ATH10K_THERMAL fuer alle Targets einschalten. TEST.
 #
-# Testpin auf v2025.1.x (adorfer 10.10.2026: "ihr koennt gern hinterher
-# zurueckrollen"); faellt der Test schlecht aus, wieder herausnehmen. Meldet die
+# Testpin auf v2025.1.x (Entscheidung 10.10.2026: Zurueckrollen nach dem
+# Test moeglich); faellt der Test schlecht aus, wieder herausnehmen. Meldet die
 # Temperatur der ath10k-Karten ueber hwmon/thermal und zieht dafuer
 # kmod-hwmon-core und kmod-thermal ins Image (package/kernel/mac80211/ath.mk).
 # Zu pruefen im Test: Flash beim Archer C25, RAM auf 64-MB-Geraeten.

@@ -7,8 +7,8 @@ GL.iNet-Geräte nicht: Der Commit c3f2bb7afc (PR #14950) kam erst am
 24.03.2025 nach main, nach dem Abzweig von 24.10, und steht seit 25.12 im
 Release. Gluon hat kein Target `qualcommax-ipq60xx`, auch auf main nicht.
 
-**Nur Zweig v2025.1.x-next (18.10.2026).** Ein GL-AXT1800 liegt bei adorfer,
-der GL-AX1800 ist ungetestet.
+**Stand 18.10.2026.** Am GL-AXT1800 erprobt (siehe unten), der GL-AX1800 ist
+ungetestet.
 
 ## Gerät
 
@@ -37,8 +37,9 @@ der GL-AX1800 ist ungetestet.
 | 0006 | GL-AX1800/AXT1800 (OpenWrt c3f2bb7afc), an 24.10 angepasst |
 
 0001 bis 0006 sind der ganze OpenWrt-PR #14950, in der Reihenfolge von main.
-0003 ändert auch Device Trees von `qualcommax-ipq807x`, ein ipq807x-Bau mit
-der Serie zeigt, ob dort etwas kippt.
+0003 ändert auch Device Trees von `qualcommax-ipq807x`. Der Bau von
+`qualcommax-ipq807x` mit der Serie läuft durch (Lauf 26121002sta,
+10.12.2026).
 
 Anpassungen in 0006 (Absatz `[Neanderfunk: ...]` in der Commit-Nachricht):
 uboot-envtools liegt in 24.10 unter `package/boot/uboot-envtools` und nutzt
@@ -55,8 +56,8 @@ Nicht übernommen, weil nur für neuere Kernel nötig:
 
 ## Am Gerät (18.10.2026, GL-AXT1800)
 
-Probebau 26101802bro-probe (lokal, Stand 9d88641), per `sysupgrade -n -F` aus
-OpenWrt 25.12.1 geflasht. Auf dem Gerät lief vorher versehentlich das Image
+Lokaler Probebau (Stand 9d88641), per `sysupgrade -n -F` aus OpenWrt 25.12.1
+geflasht. Auf dem Gerät lief vorher versehentlich das Image
 des GL-AX1800; das erzwungene sysupgrade ging trotzdem glatt (gleiche
 NAND-Aufteilung bis auf rootfs).
 
@@ -65,7 +66,7 @@ NAND-Aufteilung bis auf rootfs).
   phy0 (5 GHz) `…:87`; die Caldata-Rechnung über `get_mac_label` greift.
 - Lüfter: `pwm-fan` gebunden, pwm1 36, rund 800 U/min bei 46 °C, Kühlstufe
   0 von 3 (Trips 50/75/100 °C).
-- Lüfter per `hwmon/pwm1` steuerbar (adorfer hat zugesehen): 255 wird auf
+- Lüfter per `hwmon/pwm1` steuerbar (am Gerät beobachtet): 255 wird auf
   192 begrenzt (höchste Kühlstufe), rund 4500 U/min; 0 schaltet ab. Die
   Thermal-Regelung setzt den Wert nach gut 10 Sekunden auf ihre Stufe zurück.
 - SDHCI-Controller erkannt (`mmc0`), Karte nicht getestet.

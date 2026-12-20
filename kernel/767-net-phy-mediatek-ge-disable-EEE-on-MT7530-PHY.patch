@@ -1,25 +1,28 @@
 From: Neanderfunk (Backport)
-Subject: [PATCH] net: phy: mediatek-ge: disable broken EEE on the MT7530 PHY
+Subject: [PATCH] net: phy: mediatek-ge: defektes EEE am MT7530-PHY abschalten
 
-Backport for Linux 5.15 (OpenWrt 23.05 / Gluon 2023.2) of the approach of
+Backport fuer Linux 5.15 (OpenWrt 23.05 / Gluon 2023.2) des Ansatzes aus
 OpenWrt PR #25058 "kernel: disable broken EEE on the MT7530 PHY"
 (backport-6.18/786-v7.3-net-phy-mediatek-ge-disable-EEE-on-MT7530-PHY.patch,
 netdev: 20260904202800.3410838-1-vladislav.karmanov.dev@gmail.com,
-Reviewed-by: Andrew Lunn), which supersedes PR #22647.
+Reviewed-by: Andrew Lunn), der PR #22647 abloest. Unter OpenWrt 24.10
+unveraendert als ramips/patches-6.6/767 im Bau.
 
-The MT7530 internal GE PHY (also the switch of MT7621) has broken EEE: on a
-2-pair cable where both ends advertise gigabit, the port loops instead of
-falling back to 100 Mbps; some 100 Mbps partners never get a stable link.
+Der interne GE-PHY des MT7530 (auch der Switch des MT7621) hat defektes
+EEE: An einem Kabel mit zwei Adernpaaren, an dem beide Seiten Gigabit
+ankuendigen, schleift der Port, statt auf 100 Mbit/s zurueckzufallen;
+manche 100-Mbit/s-Gegenstellen bekommen nie einen stabilen Link.
 
-Differences to the 6.18 patch, forced by 5.15:
-- phy_disable_eee() does not exist; phydev->eee_broken_modes is set in
-  config_init instead (phy_probe() resets it after ->probe), so
-  genphy_config_aneg() keeps EEE off, also against ethtool.
-- phylib on 5.15 does not renegotiate when only the EEE advertisement
-  changes. mtk_gephy_config_init() has always cleared it, yet a link that
-  came up with EEE kept it. So the advertisement is cleared in ->probe and
-  in config_init, and autonegotiation is restarted if it was set.
-- Errors are not fatal (the port must not be lost over this).
+Unterschiede zum 6.18-Patch, durch 5.15 bedingt:
+- phy_disable_eee() gibt es nicht; stattdessen wird phydev->eee_broken_modes
+  in config_init gesetzt (phy_probe() setzt es nach ->probe zurueck), so
+  dass genphy_config_aneg() EEE aus laesst, auch gegen ethtool.
+- phylib handelt unter 5.15 nicht neu aus, wenn sich nur die
+  EEE-Ankuendigung aendert. mtk_gephy_config_init() hat sie schon immer
+  geloescht, ein Link, der mit EEE hochkam, behielt es aber. Deshalb wird
+  die Ankuendigung in ->probe und in config_init geloescht und die
+  Autonegotiation neu gestartet, falls sie gesetzt war.
+- Fehler sind nicht fatal (der Port darf daran nicht verloren gehen).
 
 Refs: https://github.com/openwrt/openwrt/issues/16551
 Refs: https://github.com/openwrt/openwrt/pull/22647
@@ -33,16 +36,16 @@ Refs: https://github.com/openwrt/openwrt/pull/22647
  	phy_write_mmd(phydev, MDIO_MMD_VEND1, 0xa6, 0x300);
  }
  
-+/* The MT7530 internal GE PHY has broken EEE: with EEE advertised, some
-+ * link partners fail to establish a stable link (on a 2-pair cable,
-+ * 1000BASE-T training fails and the port loops instead of falling back to
-+ * 100 Mbps). MediaTek recommends disabling EEE on this PHY.
++/* Der interne GE-PHY des MT7530 hat defektes EEE: Mit angekuendigtem EEE
++ * bekommen manche Gegenstellen keinen stabilen Link (an zwei Adernpaaren
++ * scheitert das 1000BASE-T-Training, der Port schleift, statt auf 100 Mbit/s
++ * zurueckzufallen). MediaTek empfiehlt, EEE an diesem PHY abzuschalten.
 + *
-+ * mtk_gephy_config_init() already clears the advertisement, but on this
-+ * kernel phylib does not renegotiate when only the EEE advertisement
-+ * changes, so a link that came up with EEE (e.g. from the PHY's reset
-+ * default) kept it. Clear it and restart autonegotiation if it was set.
-+ * Failures are not fatal: the port must not be lost over this.
++ * mtk_gephy_config_init() loescht die Ankuendigung schon, aber mit diesem
++ * Kernel handelt phylib nicht neu aus, wenn sich nur die EEE-Ankuendigung
++ * aendert; ein Link, der mit EEE hochkam (etwa aus der Reset-Vorgabe des
++ * PHY), behielt es. Daher loeschen und, falls gesetzt, neu aushandeln.
++ * Fehler sind nicht fatal: Der Port darf daran nicht verloren gehen.
 + */
 +static void mt7530_phy_disable_eee(struct phy_device *phydev)
 +{
@@ -60,7 +63,7 @@ Refs: https://github.com/openwrt/openwrt/pull/22647
 +
 +static int mt7530_phy_probe(struct phy_device *phydev)
 +{
-+	/* As early as possible, before anything negotiates EEE. */
++	/* So frueh wie moeglich, bevor irgendetwas EEE aushandelt. */
 +	mt7530_phy_disable_eee(phydev);
 +
 +	return 0;
@@ -68,10 +71,10 @@ Refs: https://github.com/openwrt/openwrt/pull/22647
 +
  static int mt7530_phy_config_init(struct phy_device *phydev)
  {
-+	/* phy_probe() resets eee_broken_modes after ->probe, so set it here:
-+	 * genphy_config_aneg() then keeps EEE off, also against ethtool.
-+	 * config_init also runs again after a PHY reset, which brings back the
-+	 * EEE-advertising hardware default.
++	/* phy_probe() setzt eee_broken_modes nach ->probe zurueck, deshalb
++	 * hier: genphy_config_aneg() laesst EEE dann aus, auch gegen ethtool.
++	 * config_init laeuft ausserdem nach jedem PHY-Reset erneut, der die
++	 * Hardware-Vorgabe mit EEE-Ankuendigung zurueckbringt.
 +	 */
 +	phydev->eee_broken_modes = MDIO_EEE_100TX | MDIO_EEE_1000T;
 +	mt7530_phy_disable_eee(phydev);

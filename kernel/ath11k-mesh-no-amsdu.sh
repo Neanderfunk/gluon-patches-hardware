@@ -10,19 +10,21 @@
 # begrenzt A-MSDUs auf Mesh-vdevs per WMI_VDEV_SET_CUSTOM_AGGR_SIZE_CMDID auf
 # einen MSDU; das RX-Aggregationsfenster bleibt unveraendert.
 #
-# Anlass (21_dias, 26.11.2026): Auf dem MR80X v2 ede0 (IPQ5018) meldet
+# Anlass (Testaufbau, 26.11.2026): Auf einem MR80X v2 (IPQ5018) meldet
 # linkcheck (mesh_peer_unicast) die 5-GHz-Strecke (mesh1) zum Xiaomi 4A Gigabit
 # (mt76) seit dem 25.11. durchgehend als stumm, mit und ohne
 # ath11k-reo-ssn.sh; Einzelpings gehen durch, waehrend des linkcheck-Laufs
-# fehlen 3 s. Florian hat auf diesen Patch verwiesen. Ob er das behebt, ist
-# noch zu messen.
+# fehlen 3 s. Florian hat auf diesen Patch verwiesen. Gemessen 26.11.2026
+# (im Bau seit 26112610bro): Die stumme Strecke bleibt. Der Durchsatz zum
+# MT7986 auf 5 GHz steigt auf das 2- bis 5-fache, zu anderen Empfaengern
+# sinkt er um bis zu 10 %; Einzelheiten in devices/mercusys-mr80x-v2/README.md.
 #
 # Legt den Patch nur ab: das mac80211-Paket wendet patches/ath11k/ beim Bau
 # selbst an. Geprueft 26.11.2026: greift ohne Fuzz (nur Zeilenversatz) auf
 # backports 6.12.96 nach allen Patches aus build/, subsys/, ath/ und ath11k/
 # des Gluon-Pins ac283dfb (mit devices/mercusys-mr80x-v2 und
 # ath11k-reo-ssn.sh). Befehl, TLV-Tag und WMI_VDEV_SUBTYPE_MESH_11S sind in
-# 6.12.96 schon definiert, neu sind nur Struktur und Bits. Nicht gebaut.
+# 6.12.96 schon definiert, neu sind nur Struktur und Bits.
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut.
 

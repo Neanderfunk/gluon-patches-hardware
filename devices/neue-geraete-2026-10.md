@@ -1,4 +1,9 @@
-# Neue Geräte für Gluon v2025.1.x (Teil B, Punkte 5 bis 10)
+# Neue Geräte für Gluon v2025.1.x (Arbeitsstand 01.10.2026)
+
+> **Historisch.** Dieses Dokument ist der Arbeitsstand vom 01.10.2026 und
+> wird nicht fortgeschrieben. Was heute gilt (Liste in `apply.sh`,
+> Abhängigkeiten, Teststand), steht in der `README.md` des Repos und in den
+> READMEs der Geräteverzeichnisse (`devices/<gerät>/README.md`).
 
 Basis: Gluon 0ad3ad5, OpenWrt openwrt-24.10 @ a1ea57bd05 (Kernel 6.6.151),
 Gluon-Patchstand `patched` = 80e476b848 (a1ea57bd + Gluons 13 Patches),
@@ -79,7 +84,7 @@ neu erzeugen.
   (`dlink-aquila-odm-mac.patch` fasst ebenfalls `11_fix_wifi_mac` an,
   `fix-xiaomi-ax6s-bootflags.patch`), in beiden Reihenfolgen: sauber
   **[geprüft]**.
-* `make update` nachgestellt (Gluons 13 Patches aus dem fuzzprobe-Baum +
+* `make update` nachgestellt (Gluons 13 Patches +
   abgelegte 5xxx-Dateien, exakt die `git am`-Aufrufe aus scripts/patch.sh auf
   a1ea57bd): 26 Commits sauber; danach alle `targets.sh` zweimal: erster Lauf
   angewendet, zweiter "bereits angewendet" **[geprüft]**.
@@ -95,8 +100,5 @@ neu erzeugen.
 
 ## Weitere Hinweise
 
-* Die Upstream-Kopie `scratchpad/upstream/openwrt` ist ein flacher Klon;
-  Branch-Zugehörigkeiten oben erst nach Vertiefen geprüft.
-* Hilfsdateien in `partb/`: `ow/` (eigener Klon des OpenWrt-Pins, Branch
-  `alle` = alle Serien), `_k/` (Kernel-Headers/DTS-Prüfung), `_g/` und `_sim/`
-  (Gluon-Nachstellung), `_ref/` (ffac/ffmuc-Site), `_up/` (Skripte, Zwischenstände).
+* Die Upstream-Kopie von OpenWrt für diese Prüfungen war ein flacher Klon;
+  Branch-Zugehörigkeiten oben sind erst nach Vertiefen geprüft.

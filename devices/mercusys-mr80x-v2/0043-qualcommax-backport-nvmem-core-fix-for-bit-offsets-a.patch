@@ -7,22 +7,23 @@ MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-Linux 6.6.151 already carries the stable backport "nvmem: qfprom: switch
-to 4-byte aligned reads". Its fixup_dt_cell_info() moves a cell such as
-base1@249 (bits <3 8>) to offset 0x248 with bit_offset 11, but the 6.6
-nvmem core cannot shift by more than 7 bits, so every qfprom cell that
-does not start on a 4-byte boundary reads as 0.
+Linux 6.6.151 enthaelt schon den Stable-Backport "nvmem: qfprom: switch
+to 4-byte aligned reads". Dessen fixup_dt_cell_info() verschiebt eine Cell
+wie base1@249 (bits <3 8>) auf Offset 0x248 mit bit_offset 11, der
+nvmem-Core von 6.6 kann aber um hoechstens 7 Bit schieben; jede
+qfprom-Cell, die nicht an einer 4-Byte-Grenze beginnt, liest sich deshalb
+als 0.
 
-On IPQ5018 this zeroes base1/base2 and most per-sensor points of the
-tsens calibration. Sensor 3 (top-glue) then reads above 700 °C and the
-thermal core forces an emergency reboot 1.5 s into every boot
+Auf IPQ5018 nullt das base1/base2 und die meisten Punkte je Sensor der
+tsens-Kalibrierung. Sensor 3 (top-glue) zeigt dann ueber 700 °C, und der
+Thermal-Core erzwingt 1,5 s nach jedem Start einen Not-Reboot
 (Mercusys MR80X v2 / MR3000X v2.0, Test Neanderfunk, 17.10.2026).
-Kernel 6.18 from OpenWrt main on the same device computes slopes and
-offsets that match the fuses (e.g. sensor 3: 3111/310670) and reads
+Kernel 6.18 aus OpenWrt main berechnet auf demselben Geraet Steigungen und
+Offsets passend zu den Fuses (z. B. Sensor 3: 3111/310670) und zeigt
 43-44 °C.
 
-Backport upstream 7a06ef75107799675ea6e4d73b9df37e18e352a8 (v6.15).
-It applies after the generic nvmem backports, hence qualcommax.
+Backport von Upstream 7a06ef75107799675ea6e4d73b9df37e18e352a8 (v6.15).
+Er greift erst nach den generischen nvmem-Backports, daher unter qualcommax.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---

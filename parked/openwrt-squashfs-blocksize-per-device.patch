@@ -1,28 +1,27 @@
 From: Freifunk im Neanderland <projekt@neanderfunk.de>
-Subject: image: squashfs block size per device
+Subject: image: squashfs-Blockgroesse je Geraet
 
-The squashfs block size is a target-wide setting
-(CONFIG_TARGET_SQUASHFS_BLOCK_SIZE, 256 KiB in Gluon). Smaller blocks
-cost flash (+6.8 % rootfs at 64 KiB on ath79-generic) but reduce read
-amplification and the fixed decompression buffers - which matters on
-devices with 64 MB RAM and two radios, where the page cache is only a
-few MB. Target-wide 64 KiB is not an option: some devices of the same
-target (Archer C6 v2, OM2P family) would keep only 192 KiB of overlay.
+Die squashfs-Blockgroesse gilt fuer das ganze Target
+(CONFIG_TARGET_SQUASHFS_BLOCK_SIZE, in Gluon 256 KiB). Kleinere Bloecke
+kosten Flash (+6,8 % rootfs bei 64 KiB auf ath79-generic), verringern aber
+die Read Amplification und die festen Buffer fuers Entpacken; das zaehlt
+auf Geraeten mit 64 MB RAM und zwei Radios, deren Page-Cache nur wenige MB
+gross ist. 64 KiB fuer das ganze Target geht nicht: Einigen Geraeten
+desselben Targets (Archer C6 v2, OM2P-Familie) blieben nur 192 KiB Overlay.
 
-Allow a per-device override, the same way FS_OPTIONS already does it for
-ubifs:
+Eine Vorgabe je Geraet erlauben, so wie FS_OPTIONS es fuer ubifs schon tut:
 
-- DEVICE_SQUASHFS_BLOCKSIZE (KiB), preset per device from
-  SQUASHFS_BLOCKSIZE/<device>, which a build system can set in the
-  optional file target/linux/<board>/image/squashfs-blocksize.mk
-  without touching the device definitions.
-- A device with its own block size gets its own rootfs file,
-  root.squashfs+bs=<n>k+pkg=<id>: the block size becomes part of the
-  rootfs ID, so devices with the same package list but different block
-  sizes no longer share one rootfs.
-- mksquashfs gets -b from the rootfs parameters, falling back to the
-  target default. Without any override the command line and the rootfs
-  file names are unchanged apart from the position of -b.
+- DEVICE_SQUASHFS_BLOCKSIZE (KiB), je Geraet vorbelegt aus
+  SQUASHFS_BLOCKSIZE/<geraet>, das ein Buildsystem in der optionalen Datei
+  target/linux/<board>/image/squashfs-blocksize.mk setzen kann, ohne die
+  Geraetedefinitionen anzufassen.
+- Ein Geraet mit eigener Blockgroesse bekommt eine eigene rootfs-Datei,
+  root.squashfs+bs=<n>k+pkg=<id>: Die Blockgroesse wird Teil der
+  rootfs-ID, Geraete mit derselben Paketliste, aber anderer Blockgroesse
+  teilen sich also kein rootfs mehr.
+- mksquashfs bekommt -b aus den rootfs-Parametern, ersatzweise die
+  Target-Vorgabe. Ohne Vorgabe je Geraet bleiben Kommandozeile und
+  rootfs-Dateinamen gleich, bis auf die Stelle von -b.
 
 Signed-off-by: Freifunk im Neanderland <projekt@neanderfunk.de>
 ---
@@ -34,9 +33,9 @@ Signed-off-by: Freifunk im Neanderland <projekt@neanderfunk.de>
  SQUASHFS_BLOCKSIZE := $(CONFIG_TARGET_SQUASHFS_BLOCK_SIZE)k
 -SQUASHFSOPT := -b $(SQUASHFS_BLOCKSIZE)
 -SQUASHFSOPT += -p '/dev d 755 0 0' -p '/dev/console c 600 0 0 5 1'
-+# The block size is passed per rootfs (see Image/mkfs/squashfs-common), so a
-+# device can override it with DEVICE_SQUASHFS_BLOCKSIZE. Per-device values of a
-+# target, as "SQUASHFS_BLOCKSIZE/<device> := <KiB>", may come from this file:
++# Die Blockgroesse wird je rootfs uebergeben (Image/mkfs/squashfs-common),
++# ein Geraet kann sie mit DEVICE_SQUASHFS_BLOCKSIZE ueberschreiben. Werte je
++# Geraet ("SQUASHFS_BLOCKSIZE/<geraet> := <KiB>") darf diese Datei setzen:
 +-include $(TOPDIR)/target/linux/$(BOARD)/image/squashfs-blocksize.mk
 +SQUASHFSOPT := -p '/dev d 755 0 0' -p '/dev/console c 600 0 0 5 1'
  SQUASHFSOPT += $(if $(CONFIG_SELINUX),-xattrs,-no-xattrs)
@@ -57,10 +56,10 @@ Signed-off-by: Freifunk im Neanderland <projekt@neanderfunk.de>
  
    FS_OPTIONS/ubifs = $$(MKUBIFS_OPTS)
  
-+  # squashfs block size for this device in KiB, empty = target default
-+  # (CONFIG_TARGET_SQUASHFS_BLOCK_SIZE). Preset from SQUASHFS_BLOCKSIZE/<device>
-+  # so that a build system can choose it per device without touching the
-+  # device definitions; a device definition may set it as well.
++  # squashfs-Blockgroesse dieses Geraets in KiB, leer = Target-Vorgabe
++  # (CONFIG_TARGET_SQUASHFS_BLOCK_SIZE). Vorbelegt aus SQUASHFS_BLOCKSIZE/<geraet>,
++  # damit ein Buildsystem sie je Geraet waehlen kann, ohne die
++  # Geraetedefinitionen anzufassen; eine Geraetedefinition darf sie auch setzen.
 +  DEVICE_SQUASHFS_BLOCKSIZE := $$(strip $$(SQUASHFS_BLOCKSIZE/$(1)))
 +
    DEVICE_DTS :=

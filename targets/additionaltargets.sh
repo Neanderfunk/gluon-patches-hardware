@@ -1,13 +1,14 @@
 #!/bin/bash
 #
-# Ergaenzt die Gluon-Targetdateien um Geraete, die Gluon selbst nicht fuehrt,
-# und um zwei zusaetzliche Targets.
+# Ergaenzt die Gluon-Targetdateien um Geraete, die Gluon 2025.1 selbst nicht
+# fuehrt. Eigene Targets legt das Skript seit 2025.1 nicht mehr an.
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut:
 #   cd gluon && <dieses Repo>/targets/additionaltargets.sh
 #
 # Welcher Patch beim Sprung auf Gluon 2025.1 entfaellt und welcher bleibt,
-# steht in docs/migration-2025.1-targets.md, Kapitel 3.
+# steht in Neanderfunk/FirmwareConfigs, docs/migration-2025.1-targets.md,
+# Kapitel 3.
 
 . "$(dirname "${BASH_SOURCE[0]}")/../lib-patch.sh"
 
@@ -21,7 +22,7 @@ apply_patch "$PATCH_DIR/targets-ath79-generic.patch" \
   "targets/ath79-generic" \
   'zyxel_nbg6616'
 
-echo "- Mikrotik RB951Ui-2nD"
+echo "- Mikrotik mAP lite (RBmAPL-2nD) und wAP G-5HacT2HnD"
 apply_patch "$PATCH_DIR/targets-ath79-mikrotik.patch" \
   "targets/ath79-mikrotik" \
   'mikrotik_routerboard-mapl-2nd'
@@ -69,14 +70,8 @@ apply_patch "$PATCH_DIR/targets-qualcommax-ipq807x.patch" \
 # targets-mediatek-mt7622.patch entfaellt: UniFi 6 LR v2/v3 und WAX206 fuehrt
 # Gluon 2025.1 selbst.
 
-# AVM FRITZ!Box 7430 und 3390 stehen nicht mehr hier, sondern in
-# add-lantiq-xrx200-devices.sh: derselbe Patch legt einen OpenWrt-Patch im
-# Gluon-Baum ab und muss deshalb vor "make update" laufen.
-
-# echo "- Edimax BR6478ACv2"
-# apply_patch "$PATCH_DIR/targets-ramips-mt7620.patch" \
-#   "targets/ramips-mt7620" \
-#   'edimax_br-6478ac-v2'
+# Die AVM FRITZ!Box 3390 steht in devices/add-lantiq-xrx200-devices.sh, die
+# 7430 fuehrt Gluon 2025.1 selbst.
 
 # Archer AX23 v1 und UniFi nanoHD fuehrt Gluon 2025.1 selbst.
 echo "- Cudy M1800, Mikrotik RB750Gr3, TP-Link EAP613 v1"

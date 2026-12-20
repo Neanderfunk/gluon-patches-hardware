@@ -10,7 +10,7 @@
 # zuvor. Einzelheiten im Patchkopf.
 #
 # Der Treiber liegt unter target/linux/ath79/files/ und wird vor den Patches
-# in den Kernelbaum kopiert; ein Kernel-Patch in patches-5.15/ greift also.
+# in den Kernelbaum kopiert; ein Kernel-Patch in patches-6.6/ greift also.
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut.
 

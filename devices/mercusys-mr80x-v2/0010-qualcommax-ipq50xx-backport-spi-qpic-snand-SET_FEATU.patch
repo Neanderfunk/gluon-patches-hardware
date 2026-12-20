@@ -4,19 +4,19 @@ Date: Tue, 13 Oct 2026 18:43:07 +0200
 Subject: [PATCH 10/42] qualcommax: ipq50xx: backport spi-qpic-snand
  SET_FEATURE fix
 
-Backport upstream commit 8fd62901d6bf ("spi: spi-qpic-snand: write the
-feature value before executing SET_FEATURE"), which is in Linux 6.18.53
-and thus in the kernel OpenWrt main used when the Mercusys MR80X v2 port
-was tested.
+Backport von Upstream-Commit 8fd62901d6bf ("spi: spi-qpic-snand: write the
+feature value before executing SET_FEATURE"). Er steht in Linux 6.18.53,
+also in dem Kernel, mit dem OpenWrt main die Portierung des Mercusys
+MR80X v2 getestet hat.
 
-Without it every SET_FEATURE lands one operation late: the controller
-executes the command before NAND_FLASH_FEATURES holds the new value. On
-6.6 this hits the configuration (on-die ECC) and block-lock writes done
-by spinand_init().
+Ohne ihn kommt jedes SET_FEATURE eine Operation zu spaet an: Der Controller
+fuehrt das Kommando aus, bevor NAND_FLASH_FEATURES den neuen Wert enthaelt.
+Unter 6.6 trifft das die Schreibzugriffe auf die Konfiguration (On-Die-ECC)
+und auf Block-Lock in spinand_init().
 
-The upstream patch is adapted to the 6.6 state of the driver, which still
-has 'struct qpic_snand_op' in qcom_spi_send_cmdaddr(); the logic is
-unchanged.
+Der Upstream-Patch ist an den 6.6-Stand des Treibers angepasst, der in
+qcom_spi_send_cmdaddr() noch 'struct qpic_snand_op' hat; die Logik ist
+unveraendert.
 ---
  ...e-the-feature-value-before-executing.patch | 90 +++++++++++++++++++
  1 file changed, 90 insertions(+)

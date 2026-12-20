@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Neanderfunk <projekt@neanderfunk.de>
 Date: Fri, 16 Oct 2026 11:41:51 +0200
-Subject: [PATCH 4/4] mpc85xx: relocate BR200-WP, HiveAP-330, WS-AP3715i loader to
- 0x3000000
+Subject: [PATCH 4/4] mpc85xx: Loader von BR200-WP, HiveAP-330, WS-AP3715i nach
+ 0x3000000 verschieben
 
 Der simpleImage-Loader dieser drei Geraete liegt seit 6a8b831593 bei
 0x1500000. Die 24.10-initramfs-Kernel enden 0.1-0.2 MiB darunter, ein

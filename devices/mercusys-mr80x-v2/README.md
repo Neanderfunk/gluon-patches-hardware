@@ -10,7 +10,8 @@ pre-update, `targets.sh` unter post-update. Gebaut wird das Gerät erst, wenn
 der Neanderfunk-Bau das Target `qualcommax-ipq50xx` in seiner Target-Liste
 führt. Die Serie ändert neben dem neuen Target auch Pakete, die andere
 Targets mitbauen (mac80211/ath11k, qca-ssdk, qca-nss-dp, rtl8365mb,
-ath11k-firmware); ein ipq807x-Bau mit der Serie zeigt, ob dort etwas kippt.
+ath11k-firmware). Der Bau von `qualcommax-ipq807x` mit der Serie läuft durch
+(Lauf 26121002sta, 10.12.2026).
 
 ## Gerät
 
@@ -224,7 +225,6 @@ schon ohne Last.
 Offen:
 
 - batman meldet an der Mesh-on-LAN-Brücke eine MTU von 1500.
-- Ein Bau der übrigen qualcommax-Targets (ipq807x) mit dieser Serie steht aus.
 
 ## Aktivieren und zurücknehmen
 
