@@ -1,17 +1,18 @@
 From: Freifunk im Neanderland <projekt@neanderfunk.de>
-Subject: ag71xx (ar71xx): do not BUG() when the RX ring runs out of refilled buffers
+Subject: ag71xx (ar71xx): kein BUG(), wenn dem RX-Ring die nachgefuellten Buffer ausgehen
 
-Port of our ath79 patch (gluon-patches-hardware v2025.1.x,
-kernel/950-ag71xx-rx-ring-exhausted-no-bug.patch) to the ar71xx driver of
-OpenWrt 19.07, for the 4/32 devices of the Neanderfunk "Sackgasse" build.
+Port unseres ath79-Patches (gluon-patches-hardware v2025.1.x,
+kernel/950-ag71xx-rx-ring-exhausted-no-bug.patch) auf den ar71xx-Treiber von
+OpenWrt 19.07, fuer die 4/32-Geraete der Sackgasse von Neanderfunk.
 
-Under memory pressure the RX refill in ag71xx_ring_rx_refill() fails, and
-once every descriptor has been consumed the RX loop hits ag71xx_assert(0),
-which is BUG() and panics in interrupt context (seen on a 64 MB Archer C25
-with the ath79 driver; the ar71xx driver has the identical assertion). The
-driver already has a recovery path: ag71xx_poll() prints "out of memory",
-completes NAPI and arms oom_timer to retry the refill. Break out of the loop
-instead, with a rate-limited warning, and let that path retry.
+Unter RAM-Druck scheitert das RX-Refill in ag71xx_ring_rx_refill(), und
+sobald jeder Descriptor verbraucht ist, trifft die RX-Schleife
+ag71xx_assert(0). Das ist BUG() und fuehrt im Interrupt-Kontext zur Panic
+(gesehen an einem Archer C25 mit 64 MB und dem ath79-Treiber; der
+ar71xx-Treiber hat dieselbe Assertion). Der Treiber hat schon einen
+Rueckweg: ag71xx_poll() meldet "out of memory", schliesst NAPI ab und setzt
+oom_timer fuer einen neuen Refill-Versuch. Statt der Assertion die Schleife
+mit einer rate-limitierten Warnung verlassen und diesen Weg nehmen lassen.
 
 Signed-off-by: Freifunk im Neanderland <projekt@neanderfunk.de>
 ---
@@ -22,11 +23,11 @@ Signed-off-by: Freifunk im Neanderland <projekt@neanderfunk.de>
  
  		if ((ring->dirty + ring_size) == ring->curr) {
 -			ag71xx_assert(0);
-+			/* Every descriptor went to the stack and none could be
-+			 * refilled: the allocation in ag71xx_ring_rx_refill()
-+			 * failed. Stop here instead of BUG(); ag71xx_poll() then
-+			 * takes its out-of-memory path and retries the refill
-+			 * from oom_timer.
++			/* Jeder Descriptor ging an den Stack, keiner liess sich
++			 * nachfuellen: die Allokation in ag71xx_ring_rx_refill()
++			 * schlug fehl. Hier anhalten statt BUG(); ag71xx_poll()
++			 * nimmt dann seinen Out-of-Memory-Weg und versucht das
++			 * Refill erneut aus oom_timer.
 +			 */
 +			net_warn_ratelimited("%s: RX ring exhausted, waiting for refill\n",
 +					     dev->name);

@@ -23,9 +23,7 @@ set -o errexit -o nounset -o pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# OpenWrt-Backports neuer Geraete (01.10.2026): legen ihre Commits unter
-# patches/openwrt ab, "make update" spielt sie per git am ein. Praefixe 5100 bis
-# 5600 legen die Reihenfolge fest (M3000 v2 setzt auf AP3000 Wall auf).
+# In diesem Branch gibt es keine pre-update-Skripte.
 PRE_UPDATE=(
 )
 
