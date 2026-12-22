@@ -21,7 +21,7 @@ gesetzt hat und die bei ihm seit ueber einem halben Jahr halten (13.09.2026)
   flag_boot_success 1, flag_last_success 1
 
 flag_boot_rootfs (vom Betreiber einmal auf 0 gesetzt) legen wir bewusst nicht
-fest: Am AX6S RDVW-d4da211db8f5 wechselte der Bootloader bei einem Neustart
+fest: An einem AX6S im Feld wechselte der Bootloader bei einem Neustart
 auf Platz 1, obwohl flag_boot_success=1 war, und zaehlte
 flag_try_sys2_failed hoch. Weil beide Plaetze dasselbe Image booten, ist der
 Wert egal; festgelegt wuerde er bei jedem Platzwechsel neu geschrieben, und
@@ -33,7 +33,7 @@ in einem Zug (fw_setenv -s -), jede Aenderung im Syslog ("bootcount: xiaomi
 a/b: ..."). Nur wenn das Xiaomi-Environment lesbar ist, und boot_fw1 nur,
 wenn es boot_rd_img gibt.
 
-Environment eines echten AX6S (RDVW-d4da211db8f5, 13.09.2026) gelesen: dort
+Environment eines echten AX6S (13.09.2026) gelesen: dort
 war boot_fw1 schon gesetzt, die Zaehler standen durch die alte Fassung auf 0.
 Die neue Fassung schreibt dort genau einmal (Zaehler auf 8/8). Logik mit
 nachgebautem fw_printenv/fw_setenv geprueft: Stock-Werte -> ein
@@ -41,7 +41,7 @@ Schreibvorgang, zweiter Boot -> keiner, reiner Platzwechsel -> keiner,
 Standardumgebung -> nichts, ohne boot_rd_img -> boot_fw1 bleibt (alles ohne
 das Hochzaehlen durch den Bootloader, siehe unten).
 
-Im Feld beobachtet (RDVW-d4da211db8f5, Image 26091317bro, 13./14.09.2026):
+Im Feld beobachtet (dasselbe Geraet, Image 26091317bro, 13./14.09.2026):
 Beim ersten Start nach dem Update schrieb der Patch einmal
 (flag_try_sys1_failed 0 -> 8, flag_try_sys2_failed 1 -> 8). Nach drei
 weiteren Neustarts stand flag_boot_rootfs auf 0 statt 1: Der Bootloader
