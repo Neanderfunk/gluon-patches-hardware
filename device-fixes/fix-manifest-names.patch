@@ -1,0 +1,41 @@
+Geraete aus Gluon selbst, deren Imagename nicht zu dem Namen passt, den der
+Autoupdater aus dem DTS-Modell bildet und im Manifest sucht. Ohne die
+zusaetzliche Zeile finden sie nie ein Update. Aufgefallen am 22.12.2026 an
+einem GL-MT2500 im Netz, der beim neuen Release auf dem alten stehen blieb.
+
+GL-MT2500: nur die Variante mit MaxLinear-PHY. Fuer die mit Airoha-PHY hat
+OpenWrt ein eigenes Profil mit eigenem PHY-Treiber, das Gluon nicht baut.
+
+--- a/targets/ath79-mikrotik
++++ b/targets/ath79-mikrotik
+@@ -2,7 +2,9 @@
+ 
+ device('mikrotik-routerboard-951ui-2nd-hap', 'mikrotik_routerboard-951ui-2nd')
+ 
+-device('mikrotik-routerboard-wapr-2nd', 'mikrotik_routerboard-wapr-2nd')
++device('mikrotik-routerboard-wapr-2nd', 'mikrotik_routerboard-wapr-2nd', {
++	manifest_aliases = {'mikrotik-routerboard-wapr-2nd-wap-r'},
++})
+ 
+ device('mikrotik-routerboard-mapl-2nd', 'mikrotik_routerboard-mapl-2nd', {
+ 	aliases = {'mikrotik-routerboard-map-lite'},
+--- a/targets/mediatek-filogic
++++ b/targets/mediatek-filogic
+@@ -92,6 +92,7 @@
+ -- GL.iNet
+ 
+ device('gl.inet-gl-mt2500', 'glinet_gl-mt2500', {
++	manifest_aliases = {'gl.inet-gl-mt2500-maxlinear-phy'},
+ 	factory = false,
+ })
+ 
+--- a/targets/ramips-mt76x8
++++ b/targets/ramips-mt76x8
+@@ -151,6 +151,7 @@
+ })
+ 
+ device('xiaomi-mi-ra75', 'xiaomi_mi-ra75', {
++	manifest_aliases = {'xiaomi-mi-ac1200-wlan-range-extender-ra75'},
+ 	factory = false,
+ 	broken = true,  -- Only serial flash possible
+ })

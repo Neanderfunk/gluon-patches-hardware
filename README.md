@@ -30,7 +30,9 @@ Gluon-Baum ab, die `make update` einspielt. Alles andere läuft danach, weil
 Einzeln: das Skript samt seiner Patchdateien und `lib-patch.sh` kopieren,
 Struktur `<gruppe>/…` und `lib-patch.sh` eine Ebene darüber beibehalten, und
 aus dem Gluon-Verzeichnis aufrufen, etwa `cd gluon && <repo>/kernel/ag71xx-rx-ring-no-bug.sh`.
-Die Skripte sind idempotent: Ist ein Patch schon drin, melden sie das und
+Einzeln sind die Skripte idempotent (Ausnahme: `devices/add-cudy-3000.sh`,
+nachdem spätere Skripte dieselbe Datei geändert haben; `apply.sh post-update`
+daher nur auf zurückgesetztem Gluon-Baum): Ist ein Patch schon drin, melden sie das und
 machen weiter. Scheitert einer, brechen sie mit Fehler ab.
 
 ## Inhalt
@@ -55,6 +57,7 @@ machen weiter. Scheitert einer, brechen sie mit Fehler ab.
 | `devices/dlink-aquila-odm-mac.sh` | post-update | D-Link AQUILA PRO AI M30 A1 und M60 A1: Basis-MAC aus der Werksdaten-Partition `Odm` per eigenem nvmem-Layout-Parser (Kernel-Patch `451-nvmem-add-layout-for-D-Link-Odm.patch`) statt fester Zelle `0x81`. Geräte aus Mehrfach-Packs (`M60-2`, `M30/CP`) haben den MAC-Eintrag weiter hinten (`0x83`, `0x87`) | eigener Parser, Muster wie OpenWrts Adtran-Layout; OpenWrt PR 23902 (geschlossen), 24967 (offen) |
 | `devices/add-factory-glinet-netgear.sh` | post-update | GL.iNet GL-E750, GL.iNet GL-XE300 und NETGEAR WNDR3700 v5: factory-Image (`factory_ext = '.img'`, OpenWrt `squashfs-factory.img`) statt `factory = false`. Gluon nennt keinen Grund, OpenWrt baut das Image, der RAMpe-Installer baut es für dieselben Geräte schon mit | eigene Änderung |
 | `device-fixes/fix-xiaomi-ax6s-bootflags.sh` | post-update | Xiaomi Redmi AX6S: Boot-Flags bestätigen, kein Rückfall auf Stock | |
+| `device-fixes/fix-manifest-names.sh` | post-update | GL.iNet GL-MT2500 (MaxLinear-PHY), MikroTik wAPR-2nD, Xiaomi RA75: Name aus dem DTS-Modell zusätzlich ins Manifest (`manifest_aliases`), sonst findet der Autoupdater nie ein Update. Fehler in Gluon selbst, nicht in unseren Einträgen; läuft nach allen `targets`-Skripten | |
 | `device-fixes/fix-xiaomi-ax6s-compat-version.sh` | post-update | Xiaomi Redmi AX6S: `board.d/05_compat-version` setzt bei der Erstinstallation `compat_version` 2.0 (wie OpenWrt beim E8450 UBI); sonst steht ein per factory.bin umgestellter Knoten auf 1.0 und bekommt kein Update mehr | |
 | `targets/additionaltargets.sh` | post-update | zusätzliche Targets und Geräte aus OpenWrt, die Gluon 2025.1 nicht baut; ipq807x heißt jetzt `qualcommax-ipq807x`. Seit 01.10.2026 auch GL-MT6000, RT-AX59U, WR3000P v1 (filogic) und EAP613 v1 (mt7621), seit 10.10.2026 Mercusys MR80X v3 (filogic), deren Profile OpenWrt 24.10 schon hat | |
 | `devices/erx-ka-imagename.sh` | post-update | EdgeRouter X und X SFP heißen `ubiquiti-edgerouter-x-ka` bzw. `-x-sfp-ka` (DTS-`model` "… KA", `compatible` unverändert). Ein noch nicht migrierter ERX (2023.2, Flash-Layout alt) findet damit keine Manifestzeile und lädt nichts; migrierte Knoten melden `-ka` und bekommen normale Updates. Muss nach `additionaltargets.sh` laufen (dessen Patch hat die alten Zeilen als Kontext). Rücknahme im Skriptkopf. | aus FirmwareConfigs b209af2 (09.09.2026), beim Umzug 27.09. verloren |
@@ -112,6 +115,7 @@ post-update:
   Patch für ramips-mt7621 hat die alten ERX-Zeilen als Kontext).
 * `devices/tplink-eap620-hd-v1/targets.sh` nach `targets/additionaltargets.sh`
   (Kontext: Eintrag netgear-wax218).
+* `device-fixes/fix-manifest-names.sh` nach allen `targets`-Skripten,
 * `targets/filogic-mt7986.sh` nach `devices/zyxel-nwa90ax/targets.sh`,
   danach `devices/tplink-eap683/targets.sh`, danach
   `devices/zyxel-wx5600-t0/targets.sh`: Jeder hängt seinen Block hinter den

@@ -71,6 +71,7 @@ POST_UPDATE=(
   devices/tplink-eap683/targets.sh            # nach filogic-mt7986.sh (haengt dahinter an)
   devices/zyxel-wx5600-t0/targets.sh          # nach tplink-eap683/targets.sh
   devices/glinet-axt1800/targets.sh           # Target qualcommax-ipq60xx, nach mercusys-mr80x-v2/targets.sh
+  device-fixes/fix-manifest-names.sh          # GL-MT2500, wAPR-2nD, RA75: Autoupdater-Name ins Manifest (nach allen targets-Skripten)
   devices/add-cellular.sh                     # ZTE MF286R
   network/interfaces-patch.sh                 # primaere MACs und Schnittstellen der zusaetzlichen Geraete
   kernel/rtl8221b-skip-mmd30.sh               # RTL8221B: MMD 30 beim PHY-Scan auslassen
