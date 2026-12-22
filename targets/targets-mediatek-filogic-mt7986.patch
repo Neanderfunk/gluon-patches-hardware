@@ -1,6 +1,6 @@
 --- a/targets/mediatek-filogic
 +++ b/targets/mediatek-filogic
-@@ -187,3 +187,153 @@
+@@ -187,3 +187,165 @@
  device('zyxel-nwa50ax-pro', 'zyxel_nwa50ax-pro', {
  	aliases = {'zyxel-nwa90ax-pro'},
  })
@@ -9,6 +9,8 @@
 +-- Neanderfunk (gluon-patches-hardware, Zweig v2025.1.x): MT7986-Geraete,
 +-- deren Profil OpenWrt 24.10 schon hat. Bei uns ungetestet. Image-Arten nach
 +-- profiles.json von OpenWrt 24.10.4 bzw. 24.10.8.
++-- manifest_aliases: der Name, den der Autoupdater aus dem DTS-Modell bildet,
++-- wo er vom Imagenamen abweicht.
 +
 +-- Acelink
 +
@@ -31,18 +33,22 @@
 +-- Adtran (SmartRG)
 +
 +device('adtran-sdg-8612', 'smartrg_sdg-8612', {
++	manifest_aliases = {'smartrg-sdg-8612'},
 +	factory = false,
 +})
 +
 +device('adtran-sdg-8614', 'smartrg_sdg-8614', {
++	manifest_aliases = {'smartrg-sdg-8614'},
 +	factory = false,
 +})
 +
 +device('adtran-sdg-8622', 'smartrg_sdg-8622', {
++	manifest_aliases = {'smartrg-sdg-8622'},
 +	factory = false,
 +})
 +
 +device('adtran-sdg-8632', 'smartrg_sdg-8632', {
++	manifest_aliases = {'smartrg-sdg-8632'},
 +	factory = false,
 +})
 +
@@ -98,6 +104,7 @@
 +-- TP-Link
 +
 +device('tp-link-archer-ax80-v1', 'tplink_archer-ax80-v1', {
++	manifest_aliases = {'tp-link-archer-ax80v1'},
 +	factory = false,
 +})
 +
@@ -128,12 +135,14 @@
 +-- Wavlink
 +
 +device('wavlink-wl-wn536ax6-a', 'wavlink_wl-wn536ax6-a', {
++	manifest_aliases = {'wavlink-wl-wn536ax6-rev-a'},
 +	factory = false,
 +})
 +
 +-- Xiaomi
 +
 +device('xiaomi-redmi-router-ax6000', 'xiaomi_redmi-router-ax6000-stock', {
++	manifest_aliases = {'xiaomi-redmi-router-ax6000-stock-layout'},
 +	factory = false,
 +})
 +
@@ -144,9 +153,12 @@
 +
 +-- Zyxel
 +
-+device('zyxel-ex5601-t0', 'zyxel_ex5601-t0-stock')
++device('zyxel-ex5601-t0', 'zyxel_ex5601-t0-stock', {
++	manifest_aliases = {'zyxel-ex5601-t0-stock-layout'},
++})
 +
 +device('zyxel-ex5601-t0-openwrt-u-boot-layout', 'zyxel_ex5601-t0-ubootmod', {
++	manifest_aliases = {'zyxel-ex5601-t0-ubootmod'},
 +	factory = false,
 +	sysupgrade_ext = '.itb',
 +})

@@ -2,17 +2,28 @@ diff --git a/targets/ath79-mikrotik b/targets/ath79-mikrotik
 index 6d008811..7e59c05c 100644
 --- a/targets/ath79-mikrotik
 +++ b/targets/ath79-mikrotik
-@@ -3,3 +3,13 @@ include 'mikrotik.inc'
+@@ -3,3 +3,24 @@ include 'mikrotik.inc'
  device('mikrotik-routerboard-951ui-2nd-hap', 'mikrotik_routerboard-951ui-2nd')
  
  device('mikrotik-routerboard-wapr-2nd', 'mikrotik_routerboard-wapr-2nd')
 +
 +device('mikrotik-routerboard-mapl-2nd', 'mikrotik_routerboard-mapl-2nd', {
 +	aliases = {'mikrotik-routerboard-map-lite'},
++	-- Name aus dem DTS-Modell, danach sucht der Autoupdater
++	manifest_aliases = {'mikrotik-routerboard-mapl-2nd-map-lite'},
 +	factory = false,
 +})
 +
 +device('mikrotik-routerboard-wap-g-5hact2hnd', 'mikrotik_routerboard-wap-g-5hact2hnd', {
 +	aliases = {'mikrotik-routerboard-wap-ac-t2'},
++	-- Mainline statt ath10k-ct: ct ist auf Wave 1 mit 11s-Mesh instabil (siehe
++	-- targets/ath79-generic); smallbuffers wie OpenWrt, das Geraet hat 64 MB
++	packages = {
++		'kmod-ath10k-smallbuffers',
++		'-kmod-ath10k-ct',
++		'-kmod-ath10k-ct-smallbuffers',
++		'ath10k-firmware-qca988x',
++		'-ath10k-firmware-qca988x-ct',
++	},
 +	factory = false,
 +})

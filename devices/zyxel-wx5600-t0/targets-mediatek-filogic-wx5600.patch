@@ -1,6 +1,6 @@
 --- a/targets/mediatek-filogic
 +++ b/targets/mediatek-filogic
-@@ -345,3 +345,11 @@
+@@ -357,3 +357,12 @@
  	factory = false,
  	aliases = {'tp-link-eap683-ur'},
  })
@@ -9,6 +9,7 @@
 +-- OpenWrt main, devices/zyxel-wx5600-t0. Ersetzt den Bootloader.
 +
 +device('zyxel-wx5600-t0-openwrt-u-boot-layout', 'zyxel_wx5600-t0-ubootmod', {
++	manifest_aliases = {'zyxel-wx5600-t0-ubootmod'},
 +	factory = false,
 +	sysupgrade_ext = '.itb',
 +})
