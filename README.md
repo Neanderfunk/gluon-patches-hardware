@@ -13,10 +13,11 @@ Die Zweige folgen Gluon: dieser Zweig `v2026.1.x` passt zu Gluon v2026.1.x
 Kernel 6.6); `v2023.2.x` zu Gluon v2023.2.x (OpenWrt 23.05,
 Kernel 5.15).
 
-**Stand 25.12.2026:** Alle Patches greifen auf Gluon main `ee18aeb7`
-(v2026.1 plus vier Modul-Aktualisierungen, OpenWrt 25.12.7) ohne Fuzz. Ein
-vollständiger Bau und Tests am Gerät stehen aus. Testergebnisse in den
-Dateien dieses Zweigs stammen von v2025.1.x, sofern nichts anderes dabeisteht.
+**Stand 26.12.2026:** Alle Patches greifen auf Gluon main `ee18aeb7`
+(v2026.1 plus vier Modul-Aktualisierungen, OpenWrt 25.12.7) ohne Fuzz, alle
+26 Targets von Neanderfunk bauen damit. Tests am Gerät stehen aus.
+Testergebnisse in den Dateien dieses Zweigs stammen von v2025.1.x, sofern
+nichts anderes dabeisteht.
 
 ## Anwenden
 
@@ -68,7 +69,7 @@ machen weiter. Scheitert einer, brechen sie mit Fehler ab.
 | `kernel/mac80211-mesh-ba-teardown.sh` | post-update | mac80211, alle Targets: Block-Ack-Sitzungen eines Mesh-Peers abbauen, sobald sein Link ESTAB verlässt. Sonst verwirft ein Nachbar nach dem Neustart eines Knotens dessen Unicast minutenlang bis stundenlang (alte RX-Reorder-Sitzung), OGMs kommen weiter an. Legt `patches/subsys/980-*` ab, prüft backports 6.18.67. Für ath11k gehört `kernel/ath11k-reo-ssn.sh` dazu | Florian Maurer, linux-wireless (offen), unverändert |
 | `kernel/ath11k-reo-ssn.sh` | post-update | ath11k: beim Stoppen der RX-Aggregation das SSN-valid-Bit der REO-Queue löschen. Sonst behält die Hardware-Reorder-Queue den alten Fensteranfang, und ein Mesh-Peer, der wieder bei Sequenznummer 0 anfängt, bleibt trotz des mac80211-Patches bis zu 2047 Rahmen lang stumm. Legt `patches/ath11k/980-*` ab, prüft backports 6.18.67. **Test (26.11.2026)**, zusammen mit `kernel/mac80211-mesh-ba-teardown.sh` am MR80X v2 gemessen: nach Neustarts 959 von 960 Mesh-Strecken sofort per Unicast erreichbar (`devices/mercusys-mr80x-v2/README.md`) | Florian Maurer, ath-next (offen, eingereicht 25.11.2026), unverändert |
 | `kernel/ath11k-mesh-no-amsdu.sh` | post-update | ath11k: auf Mesh-Interfaces keine A-MSDUs senden (per WMI auf einen MSDU begrenzt). Die Firmware zählt die Mesh Control im Teilrahmen mit; Empfänger, die A-MSDUs in Hardware zerlegen, verlieren dann alle Teilrahmen außer dem ersten. Legt `patches/ath11k/981-*` ab, prüft backports 6.18.67. **Test (26.11.2026)**, am MR80X v2 gemessen: Durchsatz zum MT7986 auf 5 GHz 2- bis 5-fach, zu anderen Empfängern bis zu 10 % weniger; die stumme 5-GHz-Strecke MR80X v2 → mt76x2 bleibt (`devices/mercusys-mr80x-v2/README.md`) | Florian Maurer, ath-next (offen, eingereicht 22.11.2026), unverändert |
-| `kernel/mac80211-mesh-peer-capa.sh` | post-update | mac80211, alle Targets: Tritt ein Mesh-Peer mit anderer Kanalbreite, HT-Einstellung oder NSS neu bei, während sein Stationseintrag bleibt, erfahren Treiber mit Hardware-Ratensteuerung (ath10k, ath11k, mt7915/MT7981/MT7986) davon nichts; die Firmware bleibt bei den Raten des ersten Kontakts, notfalls Legacy. Minstrel-Treiber (ath9k, mt7603, mt76x0/x2, mt7615) waren nicht betroffen. Legt `patches/subsys/981-*` ab, nach 980 (`kernel/mac80211-mesh-ba-teardown.sh`), prüft backports 6.18.67 | Florian Maurer, wireless-next (offen, patchwork 14930301, eingereicht 01.11.2026). **Angepasst** auf 6.18 (rx_nss nach rate_control_rate_init wie IBSS); ohne Fuzz nach 980, noch nicht kompiliert |
+| `kernel/mac80211-mesh-peer-capa.sh` | post-update | mac80211, alle Targets: Tritt ein Mesh-Peer mit anderer Kanalbreite, HT-Einstellung oder NSS neu bei, während sein Stationseintrag bleibt, erfahren Treiber mit Hardware-Ratensteuerung (ath10k, ath11k, mt7915/MT7981/MT7986) davon nichts; die Firmware bleibt bei den Raten des ersten Kontakts, notfalls Legacy. Minstrel-Treiber (ath9k, mt7603, mt76x0/x2, mt7615) waren nicht betroffen. Legt `patches/subsys/981-*` ab, nach 980 (`kernel/mac80211-mesh-ba-teardown.sh`), prüft backports 6.18.67 | Florian Maurer, wireless-next (offen, patchwork 14930301, eingereicht 01.11.2026). **Angepasst** auf 6.18 (rx_nss nach rate_control_rate_init wie IBSS); ohne Fuzz nach 980, gebaut, am Gerät noch nicht getestet |
 | `kernel/mtk-eth-small-frag.sh` | post-update | **Test (13.10.2026):** mtk_eth_soc behandelt Fragmente unter 16 Byte (segmentieren bzw. linearisieren) auf allen Netsys-Versionen statt nur v1 (`hack-6.12/792-...`). Nach MediaTek mtk-openwrt-feeds `241d8642`; Kandidat gegen TX-Timeouts auf MT7981 (Cudy TR3000) | Mason Chang (MediaTek), auf 6.12 übertragen |
 | `targets/ath10k-thermal.sh` | post-update | **Test (10.10.2026):** `try_config('ATH10K_THERMAL', true)` in `targets/generic`: ath10k-Temperatur über hwmon/thermal, zieht `kmod-hwmon-core` und `kmod-thermal` ins Image. Wird nach dem Test (Flash C25, RAM 64 MB) behalten oder zurückgerollt | |
 
@@ -112,7 +113,7 @@ selbst mitbringt:
 | `openwrt.sh` von `tplink-eap620-hd-v1` | OpenWrt 4b6e7da0f7 |
 | `openwrt.sh` von `cudy-m3000-v2-yt8821` | OpenWrt 4d66f702c9, ca825537fb |
 | `openwrt.sh` von `tplink-eap683` | OpenWrt 07a8ae37c2, dbb6f0b547 |
-| `openwrt.sh` von `zyxel-wx5600-t0` | OpenWrt 413b237d13, 6c2304f3c6 |
+| `openwrt.sh` von `zyxel-wx5600-t0` | OpenWrt 413b237d13, 6c2304f3c6. Nicht in 25.12: 263751111e (`fw_printsys` liest das U-Boot-Environment des Herstellers bei WX5600-T0 und EX5601-T0). Bewusst weggelassen, weder Gluon noch das Update nutzen es |
 | `openwrt.sh` von `glinet-axt1800` | OpenWrt c3f2bb7afc; das Target `qualcommax-ipq60xx` führt Gluon selbst |
 | 29 der 44 Patches von `mercusys-mr80x-v2` | Subtarget ipq50xx in OpenWrt 25.12, Target `qualcommax-ipq50xx` in Gluon |
 | `devices/remove-dlink-m30-recovery.sh`, `devices/remove-dlink-m60-recovery.sh` | Gluon 2026.1 baut für beide kein recovery-Image |

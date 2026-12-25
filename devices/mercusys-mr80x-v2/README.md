@@ -103,8 +103,10 @@ Start: 2.4 GHz 5 von 8 Peers, 5 GHz 2 von 8). Ein Knoten mit mt76 im selben
 Mesh erreicht alle Peers, nur die beiden MR80X nicht. linkcheck
 (`mesh_unicast`) erkennt das; `wifi` neu starten hilft nicht, nur ein
 Neustart des Knotens, und auch der nur eine Zeit lang. Ohne Wirkung:
-Modulparameter `ath11k crypto_mode=1`. Der REO-Status-Fix und das
-Abholen im Takt sind beide drin (in OpenWrt 25.12 enthalten). Im genannten Forenthread ist
+Modulparameter `ath11k crypto_mode=1`. Bei dieser Messung waren der
+REO-Status-Fix und das Abholen im Takt beide drin. OpenWrt 25.12 hat nur noch
+den Fix (2da39423ed, richtige Interrupt-Leitung); das Abholen war die
+Notlösung davor und ist dort entfernt. Im genannten Forenthread ist
 802.11s auf IPQ5018 ebenfalls ungelöst (2.4 GHz tritt nicht bei, 5 GHz
 braucht nach 30 bis 40 h einen Neustart). 950/951 (Crash-Recovery auf
 AHB) waren dabei schon enthalten.

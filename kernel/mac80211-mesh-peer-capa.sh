@@ -22,7 +22,7 @@
 # Legt den Patch nur ab: das mac80211-Paket wendet patches/subsys/ beim
 # Bau selbst an. Setzt auf 980 (mac80211-mesh-ba-teardown.sh) auf, das
 # dieselbe Datei aendert. Geprueft 25.12.2026: greift ohne Fuzz auf
-# backports 6.18.67 (OpenWrt 25.12.7) nach 980; noch nicht kompiliert.
+# backports 6.18.67 (OpenWrt 25.12.7) nach 980; gebaut 26.12.2026.
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut.
 
