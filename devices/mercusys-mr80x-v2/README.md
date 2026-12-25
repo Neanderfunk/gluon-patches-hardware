@@ -9,8 +9,11 @@ PR #24919), dort mit Kernel 6.18.
 **Stand 25.12.2026:** Die Serie ist von 44 auf 15 Patches geschrumpft und neu
 auf 25.12.7 aufgesetzt. Geprüft: `git am` ohne Fuzz, Gerätebaum übersetzt mit
 dtc, `make defconfig` wählt die richtigen Pakete, rtl8365mb, spi-qpic-snand,
-SPI-NAND-Kern und qcom_q6v5_mpd kompilieren. **Noch nicht gebaut und nicht am
-Gerät getestet.** Alle Messungen unten stammen von v2025.1.x (Kernel 6.6).
+SPI-NAND-Kern und qcom_q6v5_mpd kompilieren. Das Image baut, und
+`kmod-ath11k-smallbuffers` wirkt darin: ath11k.ko enthält dieselben kleinen
+Ringgrößen wie unter v2025.1.x (im Maschinencode verglichen, auch mit der
+normalen Variante aus demselben Bau). **Noch nicht am Gerät getestet.** Alle
+Messungen unten stammen von v2025.1.x (Kernel 6.6).
 
 Die Serie ändert auch Pakete, die andere qualcommax-Targets mitbauen
 (mac80211/ath11k, qca-ssdk, ath11k-firmware).
