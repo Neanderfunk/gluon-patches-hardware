@@ -12,19 +12,17 @@
 # erfaehrt der Treiber nichts, die Firmware sendet weiter mit den Raten
 # des ersten Kontakts, z. B. mit 54 Mbit/s, wenn der Peer zuerst ohne HT
 # gesehen wurde, bis der Eintrag geloescht wird. Im Quelltext stand dazu
-# "FIXME: this check is wrong without SW rate control" (in 6.12 ohne den
-# Kommentar).
+# "FIXME: this check is wrong without SW rate control" (bis 6.18).
 #
-# Angepasster Backport, nicht unveraendert: 6.12 hat drv_sta_rc_update()
-# und rate_control_rate_init(sta) statt der link-Varianten, rx_nss leitet
-# dort rate_control_rate_init() ab. Umsetzung wie IBSS in 6.12
+# Angepasster Backport, nicht unveraendert: 6.18 hat kein
+# ieee80211_sta_init_nss_bw_capa(), rx_nss leitet dort
+# rate_control_rate_init() ab. Umsetzung wie IBSS in 6.18
 # (ieee80211_update_sta_info). Einzelheiten im Patchkopf.
 #
 # Legt den Patch nur ab: das mac80211-Paket wendet patches/subsys/ beim
 # Bau selbst an. Setzt auf 980 (mac80211-mesh-ba-teardown.sh) auf, das
-# dieselbe Datei aendert. Geprueft 18.12.2026: greift ohne Fuzz auf
-# backports 6.12.96 nach build/ und subsys/ (nach 980, vor 995) des Gluon-
-# Pins ac283dfb; mac80211 fuer qualcommax-ipq50xx gebaut (Kompiliertest).
+# dieselbe Datei aendert. Geprueft 25.12.2026: greift ohne Fuzz auf
+# backports 6.18.67 (OpenWrt 25.12.7) nach 980; noch nicht kompiliert.
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut.
 
@@ -33,7 +31,7 @@
 KPATCH="981-wifi-mac80211-mesh-notify-driver-of-peer-capability-changes.patch"
 PKGDIR="package/kernel/mac80211"
 TARGET="$PKGDIR/patches/subsys/$KPATCH"
-BACKPORTS="6.12.96"
+BACKPORTS="6.18.67"
 
 echo "mac80211: geaenderte Faehigkeiten eines Mesh-Peers an den Treiber melden"
 

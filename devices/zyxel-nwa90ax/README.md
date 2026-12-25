@@ -1,10 +1,8 @@
 # Zyxel NWA90AX und NWA90AX Pro
 
-Backport aus OpenWrt 25.12 fuer Gluon v2025.1.x (OpenWrt 24.10). openwrt.sh
-(pre-update) legt die OpenWrt-Commits unter patches/openwrt ab, targets.sh
-(post-update) traegt das Geraet in Gluon ein. Uebersicht und Pruefungen:
-../neue-geraete-2026-10.md.
-
+Das Profil bringt OpenWrt 25.12 selbst mit, hier liegt nur der Gluon-Eintrag
+(`targets.sh`, post-update). Was unten zum Backport auf OpenWrt 24.10 steht,
+gilt für den Zweig `v2025.1.x`.
 
 **Quellen** **[geprüft]**: 419342237 (ramips, `77 e1` in `compat-models` des
 Factory-FIT, `DEVICE_ALT0 NWA90AX`), e34e874a1 (filogic, nur ALT0-Name),

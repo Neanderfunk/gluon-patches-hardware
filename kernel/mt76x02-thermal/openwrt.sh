@@ -10,8 +10,8 @@
 # Die Datei 0001 ist ein OpenWrt-Commit, der den Paket-Patch
 # package/kernel/mt76/patches/900-wifi-mt76-mt76x02-expose-temperature-as-thermal-zone.patch
 # anlegt. "make update" spielt ihn per git am ein. Der Paket-Patch greift
-# mit --fuzz=0 auf mt76 2025.11.06~eb567bc7 nach 100/200/350
-# und beruehrt keine Datei aus kernel/mt7915-ps-aql (800-810).
+# mit --fuzz=0 auf den mt76-Pin von OpenWrt 25.12.7
+# (geprueft 25.12.2026).
 #
 # Aufruf aus dem Gluon-Verzeichnis, so wie apply.sh es tut.
 

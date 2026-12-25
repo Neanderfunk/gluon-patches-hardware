@@ -10,14 +10,14 @@
 # zuvor. Einzelheiten im Patchkopf.
 #
 # Der Treiber liegt unter target/linux/ath79/files/ und wird vor den Patches
-# in den Kernelbaum kopiert; ein Kernel-Patch in patches-6.6/ greift also.
+# in den Kernelbaum kopiert; ein Kernel-Patch in patches-6.12/ greift also.
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut.
 
 . "$(dirname "${BASH_SOURCE[0]}")/../lib-patch.sh"
 
 KPATCH="950-ag71xx-rx-ring-exhausted-no-bug.patch"
-TARGET="target/linux/ath79/patches-6.6/$KPATCH"
+TARGET="target/linux/ath79/patches-6.12/$KPATCH"
 
 echo "ag71xx: kein BUG() bei leerem RX-Ring"
 

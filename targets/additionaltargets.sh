@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Ergaenzt die Gluon-Targetdateien um Geraete, die Gluon 2025.1 selbst nicht
+# Ergaenzt die Gluon-Targetdateien um Geraete, die Gluon 2026.1 selbst nicht
 # fuehrt. Eigene Targets legt das Skript seit 2025.1 nicht mehr an.
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut:

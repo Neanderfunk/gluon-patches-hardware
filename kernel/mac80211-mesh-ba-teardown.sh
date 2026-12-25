@@ -23,7 +23,7 @@
 # ath11k-reo-ssn.sh.
 #
 # Legt den Patch nur ab: das mac80211-Paket wendet patches/subsys/ beim Bau
-# selbst an. Geprueft 25.11.2026: greift ohne Fuzz auf backports 6.12.96
+# selbst an. Geprueft 25.12.2026: greift ohne Fuzz auf backports 6.18.67
 # samt allen build/- und subsys/-Patches des Pins, alle Hunks in den Funktionen
 # des Originals (sta_apply_mesh_params, mesh_plink_block,
 # mesh_process_plink_frame).
@@ -35,7 +35,7 @@
 KPATCH="980-wifi-mac80211-mesh-tear-down-BA-sessions-when-the-peer-link-goes-down.patch"
 PKGDIR="package/kernel/mac80211"
 TARGET="$PKGDIR/patches/subsys/$KPATCH"
-BACKPORTS="6.12.96"
+BACKPORTS="6.18.67"
 
 echo "mac80211: BA-Sitzungen abbauen, wenn ein Mesh-Link ESTAB verlaesst"
 

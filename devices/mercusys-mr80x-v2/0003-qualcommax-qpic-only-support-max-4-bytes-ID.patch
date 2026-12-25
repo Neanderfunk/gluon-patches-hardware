@@ -1,0 +1,58 @@
+From 1a071827ffec7e626e534181292e3a7e4d50f194 Mon Sep 17 00:00:00 2001
+From: Ziyang Huang <hzyitc@outlook.com>
+Date: Tue, 2 Dec 2025 22:28:10 +0800
+Subject: [PATCH 03/15] qualcommax: qpic only support max 4 bytes ID
+
+QPIC use a reg (NAND_READ_ID) to transport the ID, so the max bytes of ID is a word (4Bytes).
+
+https://github.com/torvalds/linux/blob/3a8660878839faadb4f1a6dd72c3179c1df56787/drivers/mtd/nand/raw/qcom_nandc.c#L1783
+https://github.com/torvalds/linux/blob/4a26e7032d7d57c998598c08a034872d6f0d3945/drivers/spi/spi-qpic-snand.c#L1392-L1393
+
+Signed-off-by: Ziyang Huang <hzyitc@outlook.com>
+Link: https://github.com/openwrt/openwrt/pull/21021
+Signed-off-by: Robert Marko <robimarko@gmail.com>
+
+(cherry picked from commit 92c7feebd2647c482a6597e7d799109c5e4aee7d)
+
+[Neanderfunk: nur der SPI-NAND-Teil (spinand core.c). Der Teil fuer raw NAND entfaellt,
+damit ipq807x unveraendert bleibt. Ohne den Patch scheitert die Erkennung des
+ESMT-Flash im MR80X v2: "unknown raw ID c8117f7f00".]
+---
+ ...and-qpic-only-support-max-4-bytes-ID.patch | 25 +++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+ create mode 100644 target/linux/qualcommax/patches-6.12/0404-mtd-spinand-qpic-only-support-max-4-bytes-ID.patch
+
+diff --git a/target/linux/qualcommax/patches-6.12/0404-mtd-spinand-qpic-only-support-max-4-bytes-ID.patch b/target/linux/qualcommax/patches-6.12/0404-mtd-spinand-qpic-only-support-max-4-bytes-ID.patch
+new file mode 100644
+index 0000000000..2b80c5b5e1
+--- /dev/null
++++ b/target/linux/qualcommax/patches-6.12/0404-mtd-spinand-qpic-only-support-max-4-bytes-ID.patch
+@@ -0,0 +1,25 @@
++From 3d550dc3eb4eaa2fe1d0668ed67e835c91487d61 Mon Sep 17 00:00:00 2001
++From: Ziyang Huang <hzyitc@outlook.com>
++Date: Sun, 8 Sep 2024 16:40:11 +0800
++Subject: [PATCH 2/2] mtd: spinand: qpic only support max 4 bytes ID
++
++The QPIC SPI NAND controller supports a max of 4 bytes of device ID.
++As such, set a maximum of 4 bytes.
++
++Signed-off-by: Ziyang Huang <hzyitc@outlook.com>
++Signed-off-by: George Moussalem <george.moussalem@outlook.com>
++---
++ drivers/mtd/nand/spi/core.c | 2 +-
++ 1 file changed, 1 insertion(+), 1 deletion(-)
++
++--- a/drivers/mtd/nand/spi/core.c
+++++ b/drivers/mtd/nand/spi/core.c
++@@ -1094,7 +1094,7 @@ int spinand_match_and_init(struct spinand_device *spinand,
++ 		if (rdid_method != info->devid.method)
++ 			continue;
++ 
++-		if (memcmp(id + 1, info->devid.id, info->devid.len))
+++		if (memcmp(id + 1, info->devid.id, min(3, info->devid.len)))
++ 			continue;
++ 
++ 		nand->memorg = table[i].memorg;
+-- 
+2.53.0
+

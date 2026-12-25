@@ -1,10 +1,8 @@
 # Cudy AP3000 Wall v1
 
-Backport aus OpenWrt 25.12 fuer Gluon v2025.1.x (OpenWrt 24.10). openwrt.sh
-(pre-update) legt die OpenWrt-Commits unter patches/openwrt ab, targets.sh
-(post-update) traegt das Geraet in Gluon ein. Uebersicht und Pruefungen:
-../neue-geraete-2026-10.md.
-
+Das Profil bringt OpenWrt 25.12 selbst mit, hier liegt nur der Gluon-Eintrag
+(`targets.sh`, post-update). Was unten zum Backport auf OpenWrt 24.10 steht,
+gilt für den Zweig `v2025.1.x`.
 
 **Quelle**: afad4c71f (main), 45788a48c7 (25.12, ab v25.12.0-rc5 in den Releases) **[geprüft]**. Einzige
 Anpassung: `#include "mt7981.dtsi"` statt `mt7981b.dtsi` (24.10-Name)

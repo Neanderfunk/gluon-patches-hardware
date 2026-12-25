@@ -1,14 +1,13 @@
 --- a/targets/mediatek-filogic
 +++ b/targets/mediatek-filogic
-@@ -187,3 +187,165 @@
+@@ -178,3 +178,160 @@ device('xiaomi-mi-router-ax3000t-openwrt-u-boot-layout', 'xiaomi_mi-router-ax300
  device('zyxel-nwa50ax-pro', 'zyxel_nwa50ax-pro', {
  	aliases = {'zyxel-nwa90ax-pro'},
  })
 +
 +
-+-- Neanderfunk (gluon-patches-hardware, Zweig v2025.1.x): MT7986-Geraete,
-+-- deren Profil OpenWrt 24.10 schon hat. Bei uns ungetestet. Image-Arten nach
-+-- profiles.json von OpenWrt 24.10.4 bzw. 24.10.8.
++-- Neanderfunk (gluon-patches-hardware): MT7986-Geraete, deren Profil
++-- OpenWrt 25.12 schon hat. Bei uns ungetestet.
 +-- manifest_aliases: der Name, den der Autoupdater aus dem DTS-Modell bildet,
 +-- wo er vom Imagenamen abweicht.
 +
@@ -23,10 +22,6 @@
 +})
 +
 +device('acer-predator-connect-w6d', 'acer_predator-w6d', {
-+	factory = false,
-+})
-+
-+device('acer-connect-vero-w6m', 'acer_vero-w6m', {
 +	factory = false,
 +})
 +

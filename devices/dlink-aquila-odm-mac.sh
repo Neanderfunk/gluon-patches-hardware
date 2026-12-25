@@ -29,7 +29,7 @@ echo "D-Link M30/M60: MAC aus Odm per Layout-Parser"
 
 enter_dir openwrt
 
-TARGET="target/linux/mediatek/patches-6.6/$KPATCH"
+TARGET="target/linux/mediatek/patches-6.12/$KPATCH"
 
 # Anders als copy_into_tree: eine vorhandene, aber veraltete Kopie (aus einem
 # frueheren Lauf, unversioniert, ueberlebt git reset) wird ersetzt.

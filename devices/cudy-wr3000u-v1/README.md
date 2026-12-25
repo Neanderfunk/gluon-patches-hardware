@@ -1,10 +1,8 @@
 # Cudy WR3000U v1
 
-Backport aus OpenWrt 25.12 fuer Gluon v2025.1.x (OpenWrt 24.10). openwrt.sh
-(pre-update) legt die OpenWrt-Commits unter patches/openwrt ab, targets.sh
-(post-update) traegt das Geraet in Gluon ein. Uebersicht und Pruefungen:
-../neue-geraete-2026-10.md.
-
+Das Profil bringt OpenWrt 25.12 selbst mit, hier liegt nur der Gluon-Eintrag
+(`targets.sh`, post-update). Was unten zum Backport auf OpenWrt 24.10 steht,
+gilt für den Zweig `v2025.1.x`.
 
 **Quellen** **[geprüft]**: b9d7b448c (main), 95dec97d08 (25.12, noch in keinem Release-Tag). Die DTS
 bindet `mt7981b-cudy-wbr3000uax-v1.dtsi` ein, die es in 24.10 nicht gibt.

@@ -1,6 +1,6 @@
 --- a/targets/qualcommax-ipq807x
 +++ b/targets/qualcommax-ipq807x
-@@ -12,6 +12,12 @@ device('netgear-wax218', 'netgear_wax218', {
+@@ -10,6 +10,12 @@ device('netgear-wax218', 'netgear_wax218', {
  	factory = false,
  })
  

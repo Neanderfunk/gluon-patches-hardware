@@ -1,6 +1,6 @@
 --- a/package/gluon-core/luasrc/lib/gluon/upgrade/020-interfaces
 +++ b/package/gluon-core/luasrc/lib/gluon/upgrade/020-interfaces
-@@ -85,6 +85,12 @@
+@@ -103,6 +103,12 @@ elseif platform.match('ramips', 'mt7621', {
  }) then
  	lan_ifname, wan_ifname = 'lan1 lan2 lan3', 'lan0'
  elseif platform.match('lantiq', 'xrx200', {
@@ -13,7 +13,7 @@
  	'avm,fritz7430',
  }) then
  	lan_ifname, wan_ifname = 'lan2 lan3 lan4', 'lan1'
-@@ -92,6 +98,11 @@
+@@ -110,6 +116,11 @@ elseif platform.match('lantiq', 'xrx200', {
  	'arcadyan,vgv7510kw22-nor',
  }) then
  	lan_ifname, wan_ifname = 'lan1 lan2 lan3 lan4', 'wan'
@@ -24,4 +24,4 @@
 +	lan_ifname, wan_ifname = 'lan1 lan2 lan3', 'lan4'
  end
  
- if wan_ifname and lan_ifname then
+ local roles = {'lan', 'wan', 'single'}

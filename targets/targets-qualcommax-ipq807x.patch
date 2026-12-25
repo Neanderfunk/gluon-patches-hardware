@@ -1,8 +1,8 @@
 --- a/targets/qualcommax-ipq807x
 +++ b/targets/qualcommax-ipq807x
-@@ -6,6 +6,12 @@
- 	}
- })
+@@ -4,6 +4,12 @@ device('linksys-mx4200v1', 'linksys_mx4200v1')
+ 
+ device('linksys-mx5300', 'linksys_mx5300')
  
 +-- Netgear
 +

@@ -6,6 +6,11 @@ einem GL-MT2500 im Netz, der beim neuen Release auf dem alten stehen blieb.
 GL-MT2500: nur die Variante mit MaxLinear-PHY. Fuer die mit Airoha-PHY hat
 OpenWrt ein eigenes Profil mit eigenem PHY-Treiber, das Gluon nicht baut.
 
+Ergaenzt 25.12.2026: Cudy M3000 v1 und Linksys WHW01 heissen im DTS von
+OpenWrt 25.12 "Cudy M3000 v1/v2" und "Linksys WHW01 / VLP01". Ohne Alias
+nehmen sie das Update auf 2026.1 noch, danach aber keines mehr. Der Arcadyan
+VGV7510KW22 heisst im DTS "o2 Box 6431"; das galt auch schon unter 2025.1.
+
 --- a/targets/ath79-mikrotik
 +++ b/targets/ath79-mikrotik
 @@ -2,7 +2,9 @@
@@ -19,9 +24,35 @@ OpenWrt ein eigenes Profil mit eigenem PHY-Treiber, das Gluon nicht baut.
  
  device('mikrotik-routerboard-mapl-2nd', 'mikrotik_routerboard-mapl-2nd', {
  	aliases = {'mikrotik-routerboard-map-lite'},
+--- a/targets/ipq40xx-generic
++++ b/targets/ipq40xx-generic
+@@ -123,6 +123,7 @@
+ })
+ 
+ device('linksys-whw01', 'linksys_whw01', {
++	manifest_aliases = {'linksys-whw01-vlp01'},
+ 	aliases = {
+ 		'linksys-vlp01',
+ 	},
+--- a/targets/lantiq-xrx200
++++ b/targets/lantiq-xrx200
+@@ -61,4 +61,5 @@
+ device('arcadyan-vgv7510kw22', 'arcadyan_vgv7510kw22-nor', {
+ 	factory = false,
+ 	aliases = {'o2-box-6431'},
++	manifest_aliases = {'o2-box-6431'},
+ })
 --- a/targets/mediatek-filogic
 +++ b/targets/mediatek-filogic
-@@ -92,6 +92,7 @@
+@@ -54,6 +54,7 @@
+ 
+ device('cudy-m3000-v1', 'cudy_m3000-v1', {
+ 	factory = false,
++	manifest_aliases = {'cudy-m3000-v1-v2'},
+ })
+ 
+ device('cudy-m3000-v2-with-motorcomm-yt8821', 'cudy_m3000-v2-yt8821', {
+@@ -99,6 +100,7 @@
  -- GL.iNet
  
  device('gl.inet-gl-mt2500', 'glinet_gl-mt2500', {
@@ -31,7 +62,7 @@ OpenWrt ein eigenes Profil mit eigenem PHY-Treiber, das Gluon nicht baut.
  
 --- a/targets/ramips-mt76x8
 +++ b/targets/ramips-mt76x8
-@@ -151,6 +151,7 @@
+@@ -155,6 +155,7 @@
  })
  
  device('xiaomi-mi-ra75', 'xiaomi_mi-ra75', {

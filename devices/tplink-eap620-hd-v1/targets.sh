@@ -2,8 +2,7 @@
 #
 # TP-Link EAP620 HD v1: Gluon-Geraeteeintrag (Phase post-update).
 #
-# Prueft zuerst, dass "make update" die OpenWrt-Seite (openwrt.sh, Phase
-# pre-update) wirklich eingespielt hat, und traegt dann das Geraet in
+# Prueft zuerst, dass OpenWrt das Profil mitbringt (ab 25.12), und traegt dann das Geraet in
 # targets/qualcommax-ipq807x ein. Muss nach targets/additionaltargets.sh
 # laufen: Kontext ist der Eintrag netgear-wax218 aus dessen Patch.
 #
@@ -14,7 +13,7 @@
 echo "TP-Link EAP620 HD v1: Gluon-Target"
 
 grep -q 'Device/tplink_eap620hd-v1' "openwrt/target/linux/qualcommax/image/ipq807x.mk" 2>/dev/null \
-  || patch_abort "'Device/tplink_eap620hd-v1' fehlt in openwrt/target/linux/qualcommax/image/ipq807x.mk - lief openwrt.sh vor make update?"
+  || patch_abort "'Device/tplink_eap620hd-v1' fehlt in openwrt/target/linux/qualcommax/image/ipq807x.mk - OpenWrt aelter als 25.12?"
 
 apply_patch "$PATCH_DIR/$(cd "$PATCH_DIR" && ls targets-*.patch)" \
   "targets/qualcommax-ipq807x" \

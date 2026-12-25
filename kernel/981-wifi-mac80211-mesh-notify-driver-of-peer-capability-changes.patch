@@ -26,22 +26,19 @@ reported at all so far.
 
 Signed-off-by: Florian Maurer <fmaurer@disroot.org>
 Link: https://patchwork.kernel.org/project/linux-wireless/patch/14930301/
-[Neanderfunk: Backport auf backports 6.12.96, auf 980 aufsetzend. 6.12 hat
- drv_sta_rc_update() und rate_control_rate_init(sta) statt der
- link-Varianten und kein ieee80211_sta_init_nss_bw_capa(): rx_nss wird in
+[Neanderfunk: Backport auf backports 6.18.67, auf 980 aufsetzend. 6.18 hat
+ kein ieee80211_sta_init_nss_bw_capa(): rx_nss wird in
  rate_control_rate_init() abgeleitet und deshalb erst nach diesem Aufruf
  verglichen, wie in ieee80211_update_sta_info(). NSS-Aenderungen werden
  daher nur auf dem Pfad mit Hardware-Ratensteuerung gemeldet; der
  Software-Pfad bleibt unveraendert bis auf IEEE80211_RC_SUPP_RATES_CHANGED
- bei geaenderten VHT/HE/EHT-Faehigkeiten.]
+ bei geaenderten VHT/HE/EHT-Faehigkeiten. Sonst wie das Original.]
 ---
-diff --git a/net/mac80211/mesh_plink.c b/net/mac80211/mesh_plink.c
-index 9d7b5a3..423af51 100644
 --- a/net/mac80211/mesh_plink.c
 +++ b/net/mac80211/mesh_plink.c
-@@ -434,6 +434,10 @@ static void mesh_sta_info_init(struct ieee80211_sub_if_data *sdata,
+@@ -436,6 +436,10 @@
  	struct ieee80211_supported_band *sband;
- 	u32 rates, basic_rates = 0, changed = 0;
+ 	u32 rates, changed = 0;
  	enum ieee80211_sta_rx_bandwidth bw = sta->sta.deflink.bandwidth;
 +	struct ieee80211_sta_vht_cap vht_cap;
 +	struct ieee80211_sta_he_cap he_cap;
@@ -50,7 +47,7 @@ index 9d7b5a3..423af51 100644
  
  	sband = ieee80211_get_sband(sdata);
  	if (!sband)
-@@ -455,6 +459,11 @@ static void mesh_sta_info_init(struct ieee80211_sub_if_data *sdata,
+@@ -456,6 +460,11 @@
  		changed |= IEEE80211_RC_SUPP_RATES_CHANGED;
  	sta->sta.deflink.supp_rates[sband->band] = rates;
  
@@ -62,7 +59,7 @@ index 9d7b5a3..423af51 100644
  	if (ieee80211_ht_cap_ie_to_sta_ht_cap(sdata, sband,
  					      elems->ht_cap_elem,
  					      &sta->deflink))
-@@ -474,6 +483,11 @@ static void mesh_sta_info_init(struct ieee80211_sub_if_data *sdata,
+@@ -475,6 +484,11 @@
  					    elems->eht_cap, elems->eht_cap_len,
  					    &sta->deflink);
  
@@ -74,15 +71,16 @@ index 9d7b5a3..423af51 100644
  	if (bw != sta->sta.deflink.bandwidth)
  		changed |= IEEE80211_RC_BW_CHANGED;
  
-@@ -486,10 +500,22 @@ static void mesh_sta_info_init(struct ieee80211_sub_if_data *sdata,
+@@ -487,11 +501,22 @@
  		sta->sta.deflink.bandwidth = IEEE80211_STA_RX_BW_20;
  	}
  
+-	/* FIXME: this check is wrong without SW rate control */
 -	if (!test_sta_flag(sta, WLAN_STA_RATE_CONTROL))
--		rate_control_rate_init(sta);
+-		rate_control_rate_init(&sta->deflink);
 -	else
 +	if (test_sta_flag(sta, WLAN_STA_RATE_CONTROL)) {
- 		rate_control_rate_update(local, sband, sta, 0, changed);
+ 		rate_control_rate_update(local, sband, &sta->deflink, changed);
 +		goto out;
 +	}
 +
@@ -91,12 +89,12 @@ index 9d7b5a3..423af51 100644
 +	 * e.g. of a peer that rejoined. As in IBSS, report them as changed
 +	 * supported rates. rate_control_rate_init() derives rx_nss again.
 +	 */
-+	rate_control_rate_init(sta);
++	rate_control_rate_init(&sta->deflink);
 +	if (sta->sta.deflink.rx_nss != rx_nss)
 +		changed |= IEEE80211_RC_NSS_CHANGED;
 +	if (changed && sta->uploaded)
-+		drv_sta_rc_update(local, sdata, &sta->sta,
-+				  changed | IEEE80211_RC_SUPP_RATES_CHANGED);
++		drv_link_sta_rc_update(local, sdata, &sta->sta.deflink,
++				       changed | IEEE80211_RC_SUPP_RATES_CHANGED);
  out:
  	spin_unlock_bh(&sta->mesh->plink_lock);
  }

@@ -21,9 +21,9 @@
 # erreichbar; Einzelheiten in devices/mercusys-mr80x-v2/README.md.
 #
 # Legt den Patch nur ab: das mac80211-Paket wendet patches/ath11k/ beim Bau
-# selbst an. Geprueft 26.11.2026: greift ohne Fuzz (nur Zeilenversatz) auf
-# backports 6.12.96 pur und auf den fertig gepatchten ipq50xx-Baeumen
-# (mac80211-regular und -smallbuffers, mit devices/mercusys-mr80x-v2). Einziger Aufrufer mit
+# selbst an. Geprueft 25.12.2026: greift ohne Fuzz (nur Zeilenversatz) auf
+# backports 6.18.67 mit allen Patches von OpenWrt 25.12.7 und
+# devices/mercusys-mr80x-v2. Einziger Aufrufer mit
 # update_ssn=false ist ath11k_dp_rx_ampdu_stop(); der Wert fuer SVLD in upd2
 # bleibt 0, die Queue steht damit wie nach ath11k_hal_reo_qdesc_setup().
 #
@@ -34,7 +34,7 @@
 KPATCH="980-wifi-ath11k-invalidate-the-REO-queue-SSN-when-RX-aggregation-stops.patch"
 PKGDIR="package/kernel/mac80211"
 TARGET="$PKGDIR/patches/ath11k/$KPATCH"
-BACKPORTS="6.12.96"
+BACKPORTS="6.18.67"
 
 echo "ath11k: SSN der REO-Queue beim Stoppen der RX-Aggregation verwerfen"
 

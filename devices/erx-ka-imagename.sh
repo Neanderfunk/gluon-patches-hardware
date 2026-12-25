@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# EdgeRouter X und X SFP bekommen unter Gluon 2025.1 einen eigenen Imagenamen:
+# EdgeRouter X und X SFP bekommen seit Gluon 2025.1 einen eigenen Imagenamen:
 # ubiquiti-edgerouter-x-ka bzw. ubiquiti-edgerouter-x-sfp-ka.
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut:

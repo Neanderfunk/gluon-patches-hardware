@@ -4,8 +4,8 @@
 # (Phase post-update).
 #
 # Prueft zuerst, dass "make update" die OpenWrt-Seite (openwrt.sh, Phase
-# pre-update) wirklich eingespielt hat, und legt dann das Target
-# targets/qualcommax-ipq50xx samt Eintrag in targets/targets.mk an.
+# pre-update) wirklich eingespielt hat, und ergaenzt
+# dann targets/qualcommax-ipq50xx, das Gluon 2026.1 selbst mitbringt.
 #
 # Aufruf aus dem Gluon-Verzeichnis, so wie apply.sh es tut.
 

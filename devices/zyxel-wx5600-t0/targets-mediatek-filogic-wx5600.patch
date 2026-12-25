@@ -1,12 +1,12 @@
 --- a/targets/mediatek-filogic
 +++ b/targets/mediatek-filogic
-@@ -357,3 +357,12 @@
+@@ -343,3 +343,12 @@ device('tp-link-eap683-lr', 'tplink_eap683-lr', {
  	factory = false,
  	aliases = {'tp-link-eap683-ur'},
  })
 +
-+-- Neanderfunk (gluon-patches-hardware, Zweig v2025.1.x): Backport aus
-+-- OpenWrt main, devices/zyxel-wx5600-t0. Ersetzt den Bootloader.
++-- Neanderfunk (gluon-patches-hardware): Profil aus
++-- OpenWrt 25.12, siehe devices/zyxel-wx5600-t0. Ersetzt den Bootloader.
 +
 +device('zyxel-wx5600-t0-openwrt-u-boot-layout', 'zyxel_wx5600-t0-ubootmod', {
 +	manifest_aliases = {'zyxel-wx5600-t0-ubootmod'},

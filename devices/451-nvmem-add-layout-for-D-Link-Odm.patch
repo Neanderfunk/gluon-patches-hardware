@@ -19,7 +19,6 @@ bereit, mit einem Cell-Argument, das wie bei "mac-base" auf die
 Basisadresse addiert wird.
 
 ---
-diff -ruN a/drivers/nvmem/layouts/Kconfig b/drivers/nvmem/layouts/Kconfig
 --- a/drivers/nvmem/layouts/Kconfig
 +++ b/drivers/nvmem/layouts/Kconfig
 @@ -17,6 +17,14 @@
@@ -37,16 +36,14 @@ diff -ruN a/drivers/nvmem/layouts/Kconfig b/drivers/nvmem/layouts/Kconfig
  config NVMEM_LAYOUT_SL28_VPD
  	tristate "Kontron sl28 VPD layout support"
  	select CRC8
-diff -ruN a/drivers/nvmem/layouts/Makefile b/drivers/nvmem/layouts/Makefile
 --- a/drivers/nvmem/layouts/Makefile
 +++ b/drivers/nvmem/layouts/Makefile
-@@ -7,3 +7,4 @@
- obj-$(CONFIG_NVMEM_LAYOUT_ONIE_TLV) += onie-tlv.o
+@@ -9,3 +9,4 @@
  obj-$(CONFIG_NVMEM_LAYOUT_U_BOOT_ENV) += u-boot-env.o
  obj-$(CONFIG_NVMEM_LAYOUT_ADTRAN) += adtran.o
+ obj-$(CONFIG_NVMEM_LAYOUT_ASCII_ENV) += ascii-env.o
 +obj-$(CONFIG_NVMEM_LAYOUT_DLINK_ODM) += dlink-odm.o
-diff -ruN a/drivers/nvmem/layouts/dlink-odm.c b/drivers/nvmem/layouts/dlink-odm.c
---- a/drivers/nvmem/layouts/dlink-odm.c
+--- /dev/null
 +++ b/drivers/nvmem/layouts/dlink-odm.c
 @@ -0,0 +1,140 @@
 +// SPDX-License-Identifier: GPL-2.0

@@ -1,0 +1,50 @@
+From 5f64e96259ac9e62f041880c9f71f12eb240ad0d Mon Sep 17 00:00:00 2001
+From: Michael Pfeifroth <michael.pfeifroth@westermo.com>
+Date: Tue, 2 Jun 2026 13:51:04 +0200
+Subject: [PATCH 08/15] ath11k-firmware: move Download eval to top level
+
+Move the $(eval $(call Download,ath11k-legacy-firmware)) from inside
+Build/Prepare to the top level, right after the Download definition.
+
+When the eval is inside Build/Prepare, it only runs at recipe execution
+time (during compilation). This makes the legacy firmware source
+invisible to 'make download', which only evaluates Download definitions
+at Makefile parse time. As a result, offline builds fail because the
+source was never fetched during the download phase.
+
+This is consistent with how ath10k-ct-firmware handles multiple
+Download definitions (all at top level).
+
+Signed-off-by: Michael Pfeifroth <michael.pfeifroth@westermo.com>
+Link: https://github.com/openwrt/openwrt/pull/23628
+Signed-off-by: Robert Marko <robimarko@gmail.com>
+
+(cherry picked from commit 75e7ea1b93e46154a0921f9841aa4de975436ec7)
+---
+ package/firmware/ath11k-firmware/Makefile | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/package/firmware/ath11k-firmware/Makefile b/package/firmware/ath11k-firmware/Makefile
+index 0ef80b3719..719f287c16 100644
+--- a/package/firmware/ath11k-firmware/Makefile
++++ b/package/firmware/ath11k-firmware/Makefile
+@@ -39,6 +39,7 @@ define Download/$(ATH11K_LEGACY_FW_NAME)
+ 	MIRROR_HASH:=b55bf7204543c7ba87876e84788239b0e47ad62434c5b0d1169526cde36a9daa
+ 	SUBDIR:=$(ATH11K_LEGACY_FW_SUBDIR)
+ endef
++$(eval $(call Download,$(ATH11K_LEGACY_FW_NAME)))
+ 
+ define Package/ath11k-firmware-default
+   SECTION:=firmware
+@@ -80,8 +81,6 @@ define Build/Clean
+ endef
+ 
+ define Build/Prepare
+-	$(eval $(call Download,ath11k-legacy-firmware))
+-	
+ 	$(call Build/Prepare/Default,)
+ 
+ 	$(TAR) -C $(BUILD_DIR) -xf $(DL_DIR)/$(ATH11K_LEGACY_FW_SOURCE)
+-- 
+2.53.0
+

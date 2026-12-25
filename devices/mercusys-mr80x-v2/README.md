@@ -1,17 +1,19 @@
 # Mercusys MR80X v2 / MR3000X v2.0 (qualcommax-ipq50xx)
 
-Backport des OpenWrt-Subtargets `qualcommax/ipq50xx` (Qualcomm IPQ5018) mit
-dem Mercusys MR80X v2 auf Gluon v2025.1.x (OpenWrt 24.10, Kernel 6.6).
-Gluon 2025.1 kennt ipq50xx nicht; in OpenWrt kam der MR80X v2 am 02.10.2026
-nach main (938f67a519, PR #24919), dort mit Kernel 6.18.
+Backport des Mercusys MR80X v2 aus OpenWrt main auf Gluon v2026.1.x (OpenWrt
+25.12, Kernel 6.12). Das Subtarget `qualcommax/ipq50xx` (Qualcomm IPQ5018)
+bringt OpenWrt 25.12 selbst mit, das Target `qualcommax-ipq50xx` führt Gluon
+2026.1. In OpenWrt kam der MR80X v2 am 02.10.2026 nach main (938f67a519,
+PR #24919), dort mit Kernel 6.18.
 
-**Aktiv seit 17.10.2026 (Testversion):** `openwrt.sh` steht in `apply.sh` unter
-pre-update, `targets.sh` unter post-update. Gebaut wird das Gerät erst, wenn
-der Neanderfunk-Bau das Target `qualcommax-ipq50xx` in seiner Target-Liste
-führt. Die Serie ändert neben dem neuen Target auch Pakete, die andere
-Targets mitbauen (mac80211/ath11k, qca-ssdk, qca-nss-dp, rtl8365mb,
-ath11k-firmware). Der Bau von `qualcommax-ipq807x` mit der Serie läuft durch
-(Lauf 26121002sta, 10.12.2026).
+**Stand 25.12.2026:** Die Serie ist von 44 auf 15 Patches geschrumpft und neu
+auf 25.12.7 aufgesetzt. Geprüft: `git am` ohne Fuzz, Gerätebaum übersetzt mit
+dtc, `make defconfig` wählt die richtigen Pakete, rtl8365mb, spi-qpic-snand,
+SPI-NAND-Kern und qcom_q6v5_mpd kompilieren. **Noch nicht gebaut und nicht am
+Gerät getestet.** Alle Messungen unten stammen von v2025.1.x (Kernel 6.6).
+
+Die Serie ändert auch Pakete, die andere qualcommax-Targets mitbauen
+(mac80211/ath11k, qca-ssdk, ath11k-firmware).
 
 ## Gerät
 
@@ -48,7 +50,7 @@ beim Start per remoteproc aus dem Root-Dateisystem, nicht der Bootloader und
 nicht aus einem eigenen Flash-Bereich. `q6_fw.*` und `m3_fw.*` unter
 `/lib/firmware/ath11k/IPQ5018/hw1.0/` kommen aus den Paketen
 `ath11k-firmware-ipq5018` und `ath11k-firmware-qcn6122`
-(`2024.10.14~15f05012-r1`, Quelle laut 0033: das alte QUIC-Repo
+(`2024.10.14~15f05012-r1`, Quelle: das alte QUIC-Repo
 `upstream-wifi-fw`, weil QCA für IPQ5018/QCN6122 dort noch nichts Neueres
 veröffentlicht hatte). Beide Radios laufen mit demselben Build. Gerätespezifisch
 sind die Board-Daten `board-2.bin` (Paket `ipq-wifi-mercusys_mr80x-v2`,
@@ -98,11 +100,11 @@ Start: 2.4 GHz 5 von 8 Peers, 5 GHz 2 von 8). Ein Knoten mit mt76 im selben
 Mesh erreicht alle Peers, nur die beiden MR80X nicht. linkcheck
 (`mesh_unicast`) erkennt das; `wifi` neu starten hilft nicht, nur ein
 Neustart des Knotens, und auch der nur eine Zeit lang. Ohne Wirkung:
-Modulparameter `ath11k crypto_mode=1`. Der REO-Status-Fix (0017) und das
-Abholen im Takt (0025) sind beide drin. Im genannten Forenthread ist
+Modulparameter `ath11k crypto_mode=1`. Der REO-Status-Fix und das
+Abholen im Takt sind beide drin (in OpenWrt 25.12 enthalten). Im genannten Forenthread ist
 802.11s auf IPQ5018 ebenfalls ungelöst (2.4 GHz tritt nicht bei, 5 GHz
 braucht nach 30 bis 40 h einen Neustart). 950/951 (Crash-Recovery auf
-AHB) sind schon in 0038 enthalten.
+AHB) waren dabei schon enthalten.
 
 **Behoben mit zwei Patches von Florian Maurer (Test 26.11.2026, Bau
 26112601bro):** `kernel/mac80211-mesh-ba-teardown.sh` baut die
@@ -171,39 +173,37 @@ Funktionsnamen im Hunk-Kopf mit dem Ergebnis vergleichen.
 
 ## Inhalt
 
-`openwrt.sh` (pre-update) legt `0001` bis `0044` als
-`patches/openwrt/5700-hw-ipq50xx-*` ab, `targets.sh` (post-update) legt
-`targets/qualcommax-ipq50xx` an und trägt es in `targets/targets.mk` ein.
+`openwrt.sh` (pre-update) legt `0001` bis `0015` als
+`patches/openwrt/5700-hw-ipq50xx-*` ab, `targets.sh` (post-update) ergänzt das
+Gerät in `targets/qualcommax-ipq50xx`.
 
 | Nr. | Inhalt |
 | --- | --- |
-| 0001-0005 | qca-ssdk und qca-nss-dp für IPQ50xx, Subtarget ipq50xx |
-| 0006-0011 | QPIC-SPI-NAND-Treiber und Fixes |
-| 0012-0018 | base-files, uboot-envtools, Q6-Remoteproc-Fixes, bootconfig |
-| 0019, 0022-0029, 0038 | ath11k: QCN6122, IPQ5018-Fixes |
-| 0020-0021 | `kmod-dsa-rtl8365mb` und SGMII für den RTL8367S (Upstream 0b577e2fe06c, an 6.6 angepasst) |
-| 0030-0032 | `kmod-ath11k-smallbuffers` |
-| 0033-0037 | ath11k-Firmware, Board-Dateien |
-| 0039-0042 | fwup-Image, MR80X v2, WLAN an, factory.bin auch für MR3000X |
-| 0043 | nvmem-Kern: Bit-Offsets über einem Byte (Upstream 7a06ef75107799675ea6e4d73b9df37e18e352a8, v6.15) |
-| 0044 | qca-ssdk: UNIPHY-Kanal 0 nach dem Port-Reset erzwungen lassen |
+| 0001-0003 | QPIC-SPI-NAND: ECC-Zeiger, SET_FEATURE, ID mit höchstens 4 Byte |
+| 0004-0005 | Q6-Remoteproc: Speicherfehler bei den User-PDs, Neustart nach Absturz des Root-PD |
+| 0006 | SGMII für den RTL8367S (Upstream 0b577e2fe06c, an 6.12 angepasst) |
+| 0007 | `kmod-ath11k-smallbuffers`, samt AHB-Modul |
+| 0008-0009 | ath11k-Firmware (Download), Board-Dateien |
+| 0010 | ath11k: Firmware-Absturz auf AHB startet nicht mehr das ganze Gerät neu |
+| 0011-0014 | fwup-Image, MR80X v2, WLAN an, factory.bin auch für MR3000X |
+| 0015 | qca-ssdk: UNIPHY-Kanal 0 nach dem Port-Reset erzwungen lassen |
 
-Die Upstream-Commits sind mit Autor und Text übernommen. Was für 6.6
-angepasst wurde, steht jeweils in einem `[Neanderfunk: ...]`-Absatz am Ende
-der Commit-Nachricht.
+Die Upstream-Commits sind mit Autor und Text übernommen. Was angepasst wurde,
+steht jeweils in einem `[Neanderfunk: ...]`-Absatz am Ende der
+Commit-Nachricht.
 
-### 0043 und 0044: zwei Fehler, die nur unter 6.6 auftreten
-
-- **0043:** Stable 6.6.151 hat schon "nvmem: qfprom: switch to 4-byte aligned
-  reads", aber nicht den passenden Fix im nvmem-Kern. Jede qfprom-Zelle, die
-  nicht an einer durch 4 teilbaren Adresse beginnt, liest dann 0. Beim
-  IPQ5018 trifft das die tsens-Kalibrierung: Sensor 3 meldet über 700 °C,
-  der Kernel schaltet 1,5 s nach jedem Start wegen Übertemperatur ab
-  (Bootschleife).
-- **0044:** qca-ssdk setzt bei `forced-speed` das Force-Bit des UNIPHY-Kanals
+- **Ethernet** läuft in 25.12 über qca-nss-dp und qca-ssdk (`dp2`,
+  `ess-switch`), nicht über stmmac wie in main. Der Gerätebaum folgt darin
+  der Fassung für v2025.1.x.
+- **0015:** qca-ssdk setzt bei `forced-speed` das Force-Bit des UNIPHY-Kanals
   vor einem Port-Reset; danach steht der Kanal wieder auf Autonegotiation.
   Der RTL8367S sendet keine, der Kanal bekommt nie Link, und zwischen eth0
   und Switch geht kein Rahmen durch, obwohl beide Seiten "Link up" melden.
+- **ath11k-Patch 951** aus demselben OpenWrt-Commit wie 0010 fehlt mit
+  Absicht: backports 6.18.67 schaltet die Interrupts beim Absturz noch selbst
+  ab, der Rückschritt, den 951 behebt, ist dort nicht enthalten.
+- Der nvmem-Fix für Bit-Offsets (früher 0043, Bootschleife durch falsche
+  Temperaturwerte) steckt in Kernel 6.12.122.
 
 ## Stand (Test Neanderfunk, 17.10.2026, MR3000X v2.0)
 
@@ -229,5 +229,4 @@ Offen:
 ## Aktivieren und zurücknehmen
 
 Eingehängt über die beiden Zeilen in `apply.sh`. Zurücknehmen: die Zeilen
-entfernen (oder das Verzeichnis wieder nach `parked/` legen) und
-`qualcommax-ipq50xx` aus der Target-Liste des Baus nehmen.
+entfernen (oder das Verzeichnis nach `parked/` legen).

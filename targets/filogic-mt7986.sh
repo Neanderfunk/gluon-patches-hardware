@@ -1,7 +1,7 @@
 #!/bin/bash
 #
-# MT7986-Geraete aus OpenWrt 24.10, die Gluon 2025.1 nicht fuehrt (Phase
-# post-update). Nur Gluon-Eintraege: die Profile hat OpenWrt 24.10 schon.
+# MT7986-Geraete aus OpenWrt, die Gluon 2026.1 nicht fuehrt (Phase
+# post-update). Nur Gluon-Eintraege: die Profile hat OpenWrt schon.
 # Bei uns ungetestet.
 #
 # Der Patch haengt einen Block ans Ende von targets/mediatek-filogic und hat
@@ -12,7 +12,7 @@
 
 . "$(dirname "${BASH_SOURCE[0]}")/../lib-patch.sh"
 
-echo "MT7986-Geraete aus OpenWrt 24.10 (filogic)"
+echo "MT7986-Geraete aus OpenWrt (filogic)"
 
 apply_patch "$PATCH_DIR/targets-mediatek-filogic-mt7986.patch" \
   "targets/mediatek-filogic" \

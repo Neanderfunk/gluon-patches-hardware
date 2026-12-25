@@ -20,11 +20,11 @@
 # sinkt er um bis zu 10 %; Einzelheiten in devices/mercusys-mr80x-v2/README.md.
 #
 # Legt den Patch nur ab: das mac80211-Paket wendet patches/ath11k/ beim Bau
-# selbst an. Geprueft 26.11.2026: greift ohne Fuzz (nur Zeilenversatz) auf
-# backports 6.12.96 nach allen Patches aus build/, subsys/, ath/ und ath11k/
-# des Gluon-Pins ac283dfb (mit devices/mercusys-mr80x-v2 und
+# selbst an. Geprueft 25.12.2026: greift ohne Fuzz (nur Zeilenversatz) auf
+# backports 6.18.67 nach allen Patches aus build/, subsys/, ath/ und ath11k/
+# von OpenWrt 25.12.7 (mit devices/mercusys-mr80x-v2 und
 # ath11k-reo-ssn.sh). Befehl, TLV-Tag und WMI_VDEV_SUBTYPE_MESH_11S sind in
-# 6.12.96 schon definiert, neu sind nur Struktur und Bits.
+# 6.18.67 schon definiert, neu sind nur Struktur und Bits.
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut.
 
@@ -33,7 +33,7 @@
 KPATCH="981-wifi-ath11k-don-t-send-A-MSDUs-on-mesh-interfaces.patch"
 PKGDIR="package/kernel/mac80211"
 TARGET="$PKGDIR/patches/ath11k/$KPATCH"
-BACKPORTS="6.12.96"
+BACKPORTS="6.18.67"
 
 echo "ath11k: auf Mesh-Interfaces keine A-MSDUs senden"
 

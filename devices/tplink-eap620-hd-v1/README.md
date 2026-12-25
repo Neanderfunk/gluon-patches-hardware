@@ -1,10 +1,8 @@
 # TP-Link EAP620 HD v1
 
-Backport aus OpenWrt 25.12 fuer Gluon v2025.1.x (OpenWrt 24.10). openwrt.sh
-(pre-update) legt die OpenWrt-Commits unter patches/openwrt ab, targets.sh
-(post-update) traegt das Geraet in Gluon ein. Uebersicht und Pruefungen:
-../neue-geraete-2026-10.md.
-
+Das Profil bringt OpenWrt 25.12 selbst mit, hier liegt nur der Gluon-Eintrag
+(`targets.sh`, post-update). Was unten zum Backport auf OpenWrt 24.10 steht,
+gilt für den Zweig `v2025.1.x`.
 
 **Quelle**: 4b6e7da0f (main und 25.12, vor dem 25.12-Abzweig, aber nach dem
 24.10-Abzweig) **[geprüft]**. Einzige Kontextanpassung in ipq-wifi. DTS aus

@@ -1,10 +1,8 @@
 # Cudy M3000 v2 mit Motorcomm YT8821
 
-Backport aus OpenWrt 25.12 fuer Gluon v2025.1.x (OpenWrt 24.10). openwrt.sh
-(pre-update) legt die OpenWrt-Commits unter patches/openwrt ab, targets.sh
-(post-update) traegt das Geraet in Gluon ein. Uebersicht und Pruefungen:
-../neue-geraete-2026-10.md.
-
+Das Profil bringt OpenWrt 25.12 selbst mit, hier liegt nur der Gluon-Eintrag
+(`targets.sh`, post-update). Was unten zum Backport auf OpenWrt 24.10 steht,
+gilt für den Zweig `v2025.1.x`.
 
 **Quellen** **[geprüft]**: 8ef564bcda (Kernel-Hack, hack-6.12) und 45b51ebaff
 (Gerät), in 25.12 als 4d66f702c9 und ca825537fb (ab v25.12.1 in den Releases). **Nicht** übernommen:
@@ -44,11 +42,9 @@ Cudy-Firmware ("rtl8221b" oder "yt8821") **[geprüft]** (Commit-Text).
 Ein YT8821-Gerät, das früher per v1-Image installiert wurde, bleibt auf v1;
 Wechsel nur per `sysupgrade -F` mit dem v2-Image **[abgeleitet]**.
 
-**Achtung für später** **[abgeleitet]**: Mit der Umbenennung (51abd131d, in
-openwrt-25.12) heißt das v1-Modell "Cudy M3000 v1/v2", der Image-Name wird
-`cudy-m3000-v1-v2`. Gluon main (auf 25.12) führt nur `cudy-m3000-v1` ohne
-`manifest_aliases` **[geprüft]**; beim Sprung auf eine 25.12-Basis braucht
-unser Manifest einen Alias, sonst finden M3000-v1-Knoten kein Update.
+**Umbenennung des v1**: Seit OpenWrt 25.12 heißt das v1-Modell "Cudy M3000
+v1/v2", der Autoupdater sucht dann `cudy-m3000-v1-v2`. Den Namen trägt
+`device-fixes/fix-manifest-names.sh` ins Manifest ein (25.12.2026).
 
 Gluon: `cudy-m3000-v2-with-motorcomm-yt8821`, `factory = false`. Die
 site-Liste für `ethtool` (image-customization.lua, RTL8221B-Diagnose) enthält

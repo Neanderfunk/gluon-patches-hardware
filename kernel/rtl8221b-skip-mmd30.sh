@@ -3,10 +3,10 @@
 # Kernel: beim Suchen nach C45-PHYs MMD 30 des RTL8221B nicht lesen. Das
 # Lesen legt den PHY lahm, sobald er einen Link hat (Kabel beim Booten
 # gesteckt), bis zum Hardware-Reset. Backport aus OpenWrt 88dcd8c303b6,
-# urspruenglich fuer 5.15, unter 6.6 unveraendert als hack-6.6/791;
+# urspruenglich fuer 5.15, unter 6.12 unveraendert als hack-6.12/791;
 # Einzelheiten im Patchkopf.
 #
-# Legt den Patch nur ab: OpenWrt wendet target/linux/generic/hack-6.6/ beim
+# Legt den Patch nur ab: OpenWrt wendet target/linux/generic/hack-6.12/ beim
 # Kernel-Bau selbst an.
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut:
@@ -21,4 +21,4 @@ echo "Kernel: MMD 30 des RTL8221B beim PHY-Scan auslassen"
 enter_dir openwrt
 
 copy_into_tree "$PATCH_DIR/$MMD30_PATCH" \
-  "target/linux/generic/hack-6.6/$MMD30_PATCH"
+  "target/linux/generic/hack-6.12/$MMD30_PATCH"

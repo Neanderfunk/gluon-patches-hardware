@@ -1,0 +1,72 @@
+From 27e5cb3d82ff7e69bb89b808e91986ae39282870 Mon Sep 17 00:00:00 2001
+From: Freifunk im Neanderland <projekt@neanderfunk.de>
+Date: Sat, 17 Oct 2026 06:23:58 +0200
+Subject: [PATCH 15/15] qca-ssdk: MP: keep uniphy channel 0 forced after the
+ port reset
+
+Mit forced-speed an Port 2 (MR80X v2: RTL8367S an SGMII) stand der
+uniphy-Kanal nach adpt_mp_gcc_uniphy_port_reset() auf Autoneg und bekam nie
+Link, zwischen eth0 und Switch ging kein Rahmen durch. Das Force-Bit nach
+Reset und Kalibrierung erneut setzen.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ...ep-channel-0-forced-after-port-reset.patch | 46 +++++++++++++++++++
+ 1 file changed, 46 insertions(+)
+ create mode 100644 package/kernel/qca-ssdk/patches/123-MP-uniphy-keep-channel-0-forced-after-port-reset.patch
+
+diff --git a/package/kernel/qca-ssdk/patches/123-MP-uniphy-keep-channel-0-forced-after-port-reset.patch b/package/kernel/qca-ssdk/patches/123-MP-uniphy-keep-channel-0-forced-after-port-reset.patch
+new file mode 100644
+index 0000000000..46e923017b
+--- /dev/null
++++ b/package/kernel/qca-ssdk/patches/123-MP-uniphy-keep-channel-0-forced-after-port-reset.patch
+@@ -0,0 +1,46 @@
++From: Freifunk im Neanderland <projekt@neanderfunk.de>
++Subject: [PATCH] MP: uniphy: keep channel 0 forced after the port reset
++
++Mit forced-speed an Port 2 muss der uniphy-Kanal ohne In-Band-Autoneg
++laufen. Das Force-Bit wird vor adpt_mp_gcc_uniphy_port_reset() geschrieben,
++danach steht Kanal 0 wieder auf Autoneg (0x844). Gegen einen RTL8367S-
++SerDes, der kein SGMII-Autoneg sendet, bekommt der Kanal dann nie Link:
++Der CPU-Port des Switch sendet, eth0 empfaengt nichts, und der Switch
++sieht nichts von eth0.
++
++Das Force-Bit erneut setzen, sobald Reset und Kalibrierung durch sind.
++Gemessen an einem Mercusys MR80X v2 (IPQ5018, RTL8367S an SGMII): Der
++Status von Kanal 0 geht von 0x60 auf 0xe0 (Link, Vollduplex, 1000), und
++Verkehr geht in beide Richtungen.
++
++Signed-off-by: Freifunk im Neanderland <projekt@neanderfunk.de>
++---
++--- a/src/adpt/mp/adpt_mp_uniphy.c
+++++ b/src/adpt/mp/adpt_mp_uniphy.c
++@@ -372,6 +372,26 @@
++ 		ssdk_mp_raw_clock_set(index + 1, UNIPHY_TX, clock);
++ 	}
++ 
+++	/* adpt_mp_uniphy_mode_ctrl_set() hat das Force-Bit vor dem gcc-Port-
+++	 * Reset oben gesetzt, danach liest sich Kanal 0 aber mit Autoneg an und
+++	 * geloeschtem Force-Bit zurueck (0x844 an einem Mercusys MR80X v2).
+++	 * Ein Port mit forced-speed hat auf der Gegenseite kein In-Band-Autoneg
+++	 * (hier ein RTL8367S-SerDes), der Kanal meldet also nie Link, und kein
+++	 * Rahmen geht durch. Deshalb erneut forcen; der Adapter-Reset in
+++	 * adpt_mp_port_mac_speed_set() folgt.
+++	 */
+++	if (hsl_port_feature_get(dev_id, SSDK_PHYSICAL_PORT2, PHY_F_FORCE)) {
+++		union uniphy_channel0_input_output_4_u ch0;
+++
+++		memset(&ch0, 0, sizeof(ch0));
+++		rv = hppe_uniphy_channel0_input_output_4_get(dev_id, index, &ch0);
+++		SW_RTN_ON_ERROR (rv);
+++		ch0.bf.newaddedfromhere_ch0_force_speed_25m =
+++			UNIPHY_FORCE_SPEED_ENABLE;
+++		rv = hppe_uniphy_channel0_input_output_4_set(dev_id, index, &ch0);
+++		SW_RTN_ON_ERROR (rv);
+++	}
+++
++ 	if (mode == PORT_WRAPPER_SGMII_CHANNEL0) {
++ 		SSDK_DEBUG("mp uniphy %d sgmii configuration is done!\n", index);
++ 	} else {
+-- 
+2.53.0
+
