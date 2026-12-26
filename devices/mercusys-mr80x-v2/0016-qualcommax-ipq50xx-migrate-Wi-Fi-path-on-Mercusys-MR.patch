@@ -1,0 +1,35 @@
+From 661ec3ec37218db69868c93cc00bae1a5c6f1e4f Mon Sep 17 00:00:00 2001
+From: Freifunk im Neanderland <projekt@neanderfunk.de>
+Date: Sat, 26 Dec 2026 03:01:45 +0100
+Subject: [PATCH 16/16] qualcommax: ipq50xx: migrate Wi-Fi path on Mercusys MR80X v2
+
+Der QCN6122 heisst im Geraetebaum von OpenWrt 25.12 wifi@b00a040, im
+Backport fuer 24.10 (Gluon v2025.1.x) hiess er wifi1@b00a040. Damit wechselt
+sein sysfs-Pfad von b00a040.wifi1 auf b00a040.wifi. OpenWrt stellt die
+gespeicherte Konfiguration in 05-wifi-migrate um, aber nur fuer die dort
+gelisteten Geraete.
+
+Ohne den Eintrag behaelt radio1 nach dem Upgrade den alten Pfad, "wifi
+config" legt ein radio2 mit Vorgaben an, und Gluon findet das Funkmodul zu
+radio1 nicht: 5 GHz fehlt ganz, dazu das 802.11s-Mesh auf 2.4 GHz.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../ipq50xx/base-files/etc/hotplug.d/ieee80211/05-wifi-migrate   | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/target/linux/qualcommax/ipq50xx/base-files/etc/hotplug.d/ieee80211/05-wifi-migrate b/target/linux/qualcommax/ipq50xx/base-files/etc/hotplug.d/ieee80211/05-wifi-migrate
+index d3460db582..fe7c8ade24 100644
+--- a/target/linux/qualcommax/ipq50xx/base-files/etc/hotplug.d/ieee80211/05-wifi-migrate
++++ b/target/linux/qualcommax/ipq50xx/base-files/etc/hotplug.d/ieee80211/05-wifi-migrate
+@@ -52,6 +52,7 @@ elecom,wrc-x3000gs2|\
+ glinet,gl-b3000|\
+ iodata,wn-dax3000gr|\
+ linksys,mx2000|\
++mercusys,mr80x-v2|\
+ yuncore,ax830)
+ 	migrate_radio 'platform/soc@0/b00a040.wifi1' 'platform/soc@0/b00a040.wifi'
+ 	;;
+-- 
+2.53.0
+

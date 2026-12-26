@@ -6,14 +6,20 @@ bringt OpenWrt 25.12 selbst mit, das Target `qualcommax-ipq50xx` führt Gluon
 2026.1. In OpenWrt kam der MR80X v2 am 02.10.2026 nach main (938f67a519,
 PR #24919), dort mit Kernel 6.18.
 
-**Stand 25.12.2026:** Die Serie ist von 44 auf 15 Patches geschrumpft und neu
+**Stand 26.12.2026:** Die Serie ist von 44 auf 16 Patches geschrumpft und neu
 auf 25.12.7 aufgesetzt. Geprüft: `git am` ohne Fuzz, Gerätebaum übersetzt mit
 dtc, `make defconfig` wählt die richtigen Pakete, rtl8365mb, spi-qpic-snand,
 SPI-NAND-Kern und qcom_q6v5_mpd kompilieren. Das Image baut, und
 `kmod-ath11k-smallbuffers` wirkt darin: ath11k.ko enthält dieselben kleinen
 Ringgrößen wie unter v2025.1.x (im Maschinencode verglichen, auch mit der
-normalen Variante aus demselben Bau). **Noch nicht am Gerät getestet.** Alle
-Messungen unten stammen von v2025.1.x (Kernel 6.6).
+normalen Variante aus demselben Bau). Alle Messungen unten stammen von
+v2025.1.x (Kernel 6.6).
+
+**Am Gerät (26.12.2026, Upgrade von v2025.1.x):** Ohne 0016 fehlten nach dem
+Upgrade 5 GHz ganz und das 802.11s-Mesh auf 2.4 GHz. Mit der Zeile aus 0016,
+von Hand ins Overlay eingetragen, laufen nach dem Neustart beide Radios mit
+AP und Mesh, der Kanal bleibt erhalten. Ein Image mit 0016 ist noch nicht
+gebaut, Durchsatz, Speicher und Langzeitlauf unter 25.12 sind nicht gemessen.
 
 Die Serie ändert auch Pakete, die andere qualcommax-Targets mitbauen
 (mac80211/ath11k, qca-ssdk, ath11k-firmware).
@@ -178,7 +184,7 @@ Funktionsnamen im Hunk-Kopf mit dem Ergebnis vergleichen.
 
 ## Inhalt
 
-`openwrt.sh` (pre-update) legt `0001` bis `0015` als
+`openwrt.sh` (pre-update) legt `0001` bis `0016` als
 `patches/openwrt/5700-hw-ipq50xx-*` ab, `targets.sh` (post-update) ergänzt das
 Gerät in `targets/qualcommax-ipq50xx`.
 
@@ -192,6 +198,7 @@ Gerät in `targets/qualcommax-ipq50xx`.
 | 0010 | ath11k: Firmware-Absturz auf AHB startet nicht mehr das ganze Gerät neu |
 | 0011-0014 | fwup-Image, MR80X v2, WLAN an, factory.bin auch für MR3000X |
 | 0015 | qca-ssdk: UNIPHY-Kanal 0 nach dem Port-Reset erzwungen lassen |
+| 0016 | WLAN-Pfad beim Upgrade von v2025.1.x umstellen (Eintrag in `05-wifi-migrate`) |
 
 Die Upstream-Commits sind mit Autor und Text übernommen. Was angepasst wurde,
 steht jeweils in einem `[Neanderfunk: ...]`-Absatz am Ende der
@@ -204,6 +211,11 @@ Commit-Nachricht.
   vor einem Port-Reset; danach steht der Kanal wieder auf Autonegotiation.
   Der RTL8367S sendet keine, der Kanal bekommt nie Link, und zwischen eth0
   und Switch geht kein Rahmen durch, obwohl beide Seiten "Link up" melden.
+- **0016:** Der QCN6122 (5 GHz) heißt im Gerätebaum von 25.12
+  `wifi@b00a040`, im Backport für v2025.1.x hieß er `wifi1@b00a040`. Damit
+  ändert sich `wireless.radio1.path` von `platform/soc@0/b00a040.wifi1` auf
+  `platform/soc@0/b00a040.wifi`. OpenWrt stellt das nur für gelistete Geräte
+  um. Den Weg zurück auf v2025.1.x deckt der Eintrag nicht ab.
 - **ath11k-Patch 951** aus demselben OpenWrt-Commit wie 0010 fehlt mit
   Absicht: backports 6.18.67 schaltet die Interrupts beim Absturz noch selbst
   ab, der Rückschritt, den 951 behebt, ist dort nicht enthalten.
