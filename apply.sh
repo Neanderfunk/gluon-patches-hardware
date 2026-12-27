@@ -63,9 +63,11 @@ POST_UPDATE=(
   kernel/mtk-eth-small-frag.sh                # TEST: mtk_eth_soc kleine Fragmente auch ab netsys v2 (MediaTek 241d864)
   kernel/ag71xx-rx-ring-no-bug.sh             # ag71xx: kein BUG() bei leerem RX-Ring
   kernel/ag71xx-rx-ring-frag-cache.sh         # ag71xx: eigener Fragment-Cache fuer den RX-Ring (RAM)
+  kernel/ath10k-rx-ring-frag-cache.sh         # TEST: ath10k: eigener Fragment-Cache fuer die RX-Ringe (RAM)
   kernel/mac80211-mesh-ba-teardown.sh         # mac80211: BA-Sitzungen beim Verlassen von ESTAB abbauen (Mesh-Unicast nach Nachbar-Neustart)
   kernel/ath11k-reo-ssn.sh                    # ath11k: SSN der REO-Queue beim Stoppen der RX-Aggregation verwerfen (Gegenstueck zum mac80211-Patch)
   kernel/ath11k-mesh-no-amsdu.sh              # ath11k: auf Mesh-Interfaces keine A-MSDUs senden (Empfaenger mit Hardware-Zerlegung verlieren sonst Teilrahmen)
+  kernel/ath11k-rxdma-frag-cache.sh           # TEST: ath11k: eigener Fragment-Cache fuer die RXDMA-Ringe (RAM)
   kernel/mac80211-mesh-peer-capa.sh           # mac80211: geaenderte Faehigkeiten eines Mesh-Peers an Treiber mit Hardware-Ratensteuerung melden (nach ba-teardown)
   targets/ath10k-thermal.sh                   # TEST: ATH10K_THERMAL (Test, Rueckrollen nach dem Test moeglich)
 )
