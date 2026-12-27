@@ -1,0 +1,91 @@
+From: Freifunk im Neanderland <projekt@neanderfunk.de>
+Subject: ag71xx: eigener Fragment-Cache fuer den RX-Ring
+
+Der RX-Ring (256 Buffer je MAC, je knapp 2 KB) wird in
+ag71xx_ring_rx_refill() mit napi_alloc_frag() nachgefuellt. Das nimmt die
+Buffer aus dem Fragment-Cache der CPU, in 32-KB-Bloecken, und denselben Cache
+nutzen im Softirq auch andere Treiber, etwa ath9k ueber __dev_alloc_skb().
+
+Bei wenig Verkehr am Kabel und viel Verkehr im WLAN liegen zwischen zwei
+RX-Buffern des Rings viele kurzlebige Pakete. Die sind bald wieder frei, der
+eine Buffer im Ring bleibt aber lange liegen und haelt den ganzen 32-KB-Block
+fest. Im schlechtesten Fall belegt der Ring so 256 x 32 KB = 8 MB je MAC
+statt rund 0,5 MB.
+
+Gemessen auf dem TL-WR1043ND v2 (64 MB, zwei MACs, Verkehr an WAN und LAN):
+191 und 219 verschiedene 32-KB-Bloecke in den beiden Ringen, zusammen rund
+13 MB.
+
+Der Ring bekommt deshalb einen eigenen page_frag_cache. Seine Buffer liegen
+dann hintereinander, rund 17 je Block. So macht es auch der Ralink-Treiber in
+target/linux/ramips (fe_rx_ring.frag_cache). Ein Lock ist nicht noetig:
+Nachgefuellt wird nur in der NAPI-Funktion dieses MAC, angelegt und geleert
+wird der Ring nur, solange NAPI abgeschaltet ist.
+
+Signed-off-by: Freifunk im Neanderland <projekt@neanderfunk.de>
+---
+--- a/drivers/net/ethernet/atheros/ag71xx/ag71xx.h
++++ b/drivers/net/ethernet/atheros/ag71xx/ag71xx.h
+@@ -114,6 +114,8 @@
+ 	u16			order;
+ 	unsigned int		curr;
+ 	unsigned int		dirty;
++	/* Nur RX: Buffer dieses Rings, nicht mit anderen Treibern geteilt */
++	struct page_frag_cache	frag_cache;
+ };
+ 
+ struct ag71xx_int_stats {
+--- a/drivers/net/ethernet/atheros/ag71xx/ag71xx_main.c
++++ b/drivers/net/ethernet/atheros/ag71xx/ag71xx_main.c
+@@ -166,6 +166,12 @@
+ 					 ag->rx_buf_size, DMA_FROM_DEVICE);
+ 			skb_free_frag(ring->buf[i].rx_buf);
+ 		}
++
++	if (ring->frag_cache.va) {
++		__page_frag_cache_drain(virt_to_head_page(ring->frag_cache.va),
++					ring->frag_cache.pagecnt_bias);
++		memset(&ring->frag_cache, 0, sizeof(ring->frag_cache));
++	}
+ }
+ 
+ static int ag71xx_buffer_size(struct ag71xx *ag)
+@@ -175,14 +181,17 @@
+ }
+ 
+ static bool ag71xx_fill_rx_buf(struct ag71xx *ag, struct ag71xx_buf *buf,
+-			       int offset,
+-			       void *(*alloc)(unsigned int size))
++			       int offset, gfp_t gfp)
+ {
+ 	struct ag71xx_ring *ring = &ag->rx_ring;
+ 	struct ag71xx_desc *desc = ag71xx_ring_desc(ring, buf - &ring->buf[0]);
+ 	void *data;
+ 
+-	data = alloc(ag71xx_buffer_size(ag));
++	/* Eigener Cache statt napi_alloc_frag(): Dort liegen die Buffer
++	 * zwischen kurzlebigen Paketen anderer Treiber, und fast jeder
++	 * haelt dann einen eigenen 32-KB-Block fest.
++	 */
++	data = page_frag_alloc(&ring->frag_cache, ag71xx_buffer_size(ag), gfp);
+ 	if (!data)
+ 		return false;
+ 
+@@ -216,7 +225,7 @@
+ 		struct ag71xx_desc *desc = ag71xx_ring_desc(ring, i);
+ 
+ 		if (!ag71xx_fill_rx_buf(ag, &ring->buf[i], ag->rx_buf_offset,
+-					netdev_alloc_frag)) {
++					GFP_KERNEL)) {
+ 			ret = -ENOMEM;
+ 			break;
+ 		}
+@@ -250,7 +259,7 @@
+ 
+ 		if (!ring->buf[i].rx_buf &&
+ 		    !ag71xx_fill_rx_buf(ag, &ring->buf[i], offset,
+-					napi_alloc_frag))
++					GFP_ATOMIC))
+ 			break;
+ 
+ 		desc->ctrl = DESC_EMPTY;
