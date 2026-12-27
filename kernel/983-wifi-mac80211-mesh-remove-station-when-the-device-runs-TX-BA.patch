@@ -1,0 +1,47 @@
+From: Freifunk Neanderland <projekt@neanderfunk.de>
+Subject: [PATCH] wifi: mac80211: mesh: remove the station when the peer link goes down and the device runs the TX sessions
+
+With IEEE80211_HW_TX_AMPDU_SETUP_IN_HW (e.g. ath11k) mac80211 has no TX
+block ack sessions, the firmware sets them up on its own. The teardown in
+mesh_process_plink_frame() does not reach them, and the firmware goes on
+with its old state for the peer after the peer restarted.
+
+Seen with two IPQ5018/QCN6122 nodes (ath11k, WLAN.HK.2.7.0.1-01744), open
+802.11s mesh, kernel MPM, 5 GHz: after one node restarted its radio, the
+other one sends to it at 25-34 Mbit/s TCP instead of 120-151 Mbit/s, and
+the restarted node counts 300-400 REO errors "Frame 2k jump" in 8 s. It
+does not recover on its own within minutes. Ending the TX sessions with
+WMI_DELBA_SEND_CMDID and WMI_ADDBA_CLEAR_RESP_CMDID stops the 2k jumps, the
+throughput stays at 30 Mbit/s. Removing the station on the sending node
+restores it at once (137 Mbit/s).
+
+Remove the station on such devices when the peer link leaves ESTAB. The next
+beacon or OPEN of the peer creates it again, in the firmware as well. All
+other devices keep the teardown of the block ack sessions.
+
+Applies on top of "wifi: mac80211: mesh: tear down BA sessions when the peer
+link goes down".
+---
+--- a/net/mac80211/mesh_plink.c
++++ b/net/mac80211/mesh_plink.c
+@@ -1247,8 +1247,18 @@ unlock_rcu:
+ 	 * e.g. when it restarted. This can sleep, so do it outside the RCU
+ 	 * section, the wiphy mutex keeps sta alive.
+ 	 */
+-	if (teardown_ba)
+-		ieee80211_sta_tear_down_BA_sessions(sta, AGG_STOP_PEER_REQUEST);
++	if (teardown_ba) {
++		/* If the device runs the TX sessions itself, the teardown does
++		 * not reach them and it goes on with the sequence numbers of
++		 * the old session. Remove the station instead, the next beacon
++		 * or OPEN of the peer creates it anew, also in the device.
++		 */
++		if (ieee80211_hw_check(&sdata->local->hw, TX_AMPDU_SETUP_IN_HW))
++			WARN_ON(__sta_info_destroy(sta));
++		else
++			ieee80211_sta_tear_down_BA_sessions(sta,
++							    AGG_STOP_PEER_REQUEST);
++	}
+ 
+ 	if (changed)
+ 		ieee80211_mbss_info_change_notify(sdata, changed);

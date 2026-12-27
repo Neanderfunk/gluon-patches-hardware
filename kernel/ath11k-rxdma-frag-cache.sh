@@ -16,7 +16,7 @@
 # selbst an, nach 950 (SMALLBUFFERS), 980 und 981. Geprueft 27.12.2026: greift
 # ohne Fuzz auf backports 6.18.67 von OpenWrt 25.12.7 (mit
 # devices/mercusys-mr80x-v2), uebersetzt fuer arm64 mit SMALLBUFFERS und fuer
-# MIPS. Am Geraet noch nicht getestet.
+# MIPS. Am Geraet getestet 27.12.2026 (26122719bro, Werte in der README).
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut.
 

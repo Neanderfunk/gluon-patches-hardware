@@ -15,7 +15,8 @@
 # Legt den Patch nur ab: das mac80211-Paket wendet patches/ath10k/ beim Bau
 # selbst an, nach 990 (SMALLBUFFERS) und 991 aus OpenWrt. Geprueft 27.12.2026:
 # greift ohne Fuzz auf backports 6.18.67 von OpenWrt 25.12.7, uebersetzt fuer
-# ath79 (auch mit SMALLBUFFERS) und arm64. Am Geraet noch nicht getestet.
+# ath79 (auch mit SMALLBUFFERS) und arm64. Am Geraet getestet 27.12.2026
+# (26122719bro, Werte in der README).
 #
 # Wird aus dem Gluon-Verzeichnis heraus aufgerufen, so wie apply.sh es tut.
 
