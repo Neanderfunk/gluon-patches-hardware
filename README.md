@@ -48,8 +48,9 @@ machen weiter. Scheitert einer, brechen sie mit Fehler ab.
 | --- | --- | --- | --- |
 | `kernel/mt76x02-thermal/openwrt.sh` | pre-update | **Test (10.10.2026):** MT7610E/MT7612E melden ihre Chiptemperatur als Thermal-Zone `mt76x0_phyN`/`mt76x2_phyN` (mt76-Paketpatch 900, als `patches/openwrt/5160-hw-mt76x02-thermal-*.patch`). Wird nach dem Test an C20i/Mi4A behalten oder zurückgerollt | Neanderfunk |
 | `devices/mercusys-mr80x-v2/openwrt.sh` | pre-update | Mercusys MR80X v2 / MR3000X v2.0 (IPQ5018), Backport aus OpenWrt main auf 25.12: 16 Patches als `patches/openwrt/5700-hw-ipq50xx-*.patch`. Das Subtarget ipq50xx bringt 25.12 selbst mit. Ändert auch mac80211/ath11k und qca-ssdk, die andere qualcommax-Targets mitbauen. Unter v2025.1.x am Gerät erprobt, diese Fassung erst kurz (Upgrade, Radios, Mesh); Einzelheiten in `devices/mercusys-mr80x-v2/README.md` | OpenWrt 938f67a519 u. a. (Johan Alvarado, George Moussalem); 0002 und 0014 bis 0016 Neanderfunk |
+| `devices/glinet-gl-mg1300/openwrt.sh` | pre-update | **Test (28.12.2026):** GL.iNet GL-MG1300 (Mango 2, MT7621A mit MT7615D), Portierung auf 25.12: 2 Patches als `patches/openwrt/5710-hw-gl-mg1300-*.patch`. Übersetzt, am Gerät noch nicht getestet; Einzelheiten in `devices/glinet-gl-mg1300/README.md` | OpenWrt PR 24886 (GL.iNet, offen, 28.12.2026). Entfällt, sobald OpenWrt und Gluon das Gerät führen |
 | `targets/filogic-mt7986.sh` | post-update | 27 MT7986-Geräte, deren Profil OpenWrt schon hat (Acelink EW-7886CAX, Acer Predator W6/W6d, Adtran SDG-8612/8614/8622/8632, ASUS TUF-AX4200Q, BPi-R3/R3 Mini, ipTIME AX7800M-6E, JDCloud RE-CP-03, MR90X v1 UBI, Netcore N60, Ruijie RG-X60 Pro, Archer AX80 v1, RE6000XD, TL-XDR4288/6086/6088, TL-XTR8488, WAVLINK WL-WN536AX6, Redmi AX6000 in beiden Layouts, Zyxel EX5601-T0 in beiden Layouts, EX5700 Telenor). Nur Gluon-Einträge, ans Ende von `targets/mediatek-filogic`; muss nach `devices/zyxel-nwa90ax/targets.sh` laufen. Bei uns ungetestet; den Acer Vero W6m führt Gluon 2026.1 selbst | Image-Arten nach OpenWrt profiles.json |
-| `devices/<geraet>/targets.sh` | post-update | nur der Gluon-Eintrag, das Profil hat OpenWrt 25.12 selbst: Zyxel NWA90AX und NWA90AX Pro (Aliase), Cudy AP3000 Wall v1, Cudy WR3000U v1, TP-Link EAP620 HD v1, Cudy M3000 v2 mit YT8821, TP-Link EAP683-LR (Alias EAP683-UR), Zyxel WX5600-T0 im OpenWrt-U-Boot-Layout, GL.iNet GL-AX1800 und GL-AXT1800; dazu MR80X v2 (Profil aus der Serie oben). Prüft vorher, dass das Profil im Baum steht | je Gerät `devices/<geraet>/README.md` |
+| `devices/<geraet>/targets.sh` | post-update | nur der Gluon-Eintrag, das Profil hat OpenWrt 25.12 selbst: Zyxel NWA90AX und NWA90AX Pro (Aliase), Cudy AP3000 Wall v1, Cudy WR3000U v1, TP-Link EAP620 HD v1, Cudy M3000 v2 mit YT8821, TP-Link EAP683-LR (Alias EAP683-UR), Zyxel WX5600-T0 im OpenWrt-U-Boot-Layout, GL.iNet GL-AX1800 und GL-AXT1800; dazu MR80X v2 und GL.iNet GL-MG1300 (Profile aus den Serien oben). Prüft vorher, dass das Profil im Baum steht | je Gerät `devices/<geraet>/README.md` |
 | `devices/zbit-zb25vq128.sh` | post-update | Kernel-Patch für den Zbit-ZB25VQ128-Flash (Totolink X5000R ab 2022); das Gerät kennt Gluon, die Flash-ID der Kernel nicht | Daniel Palmer 2021, nie gemerged; auf 6.12 portiert und kompiliert, am Gerät ungetestet |
 | `devices/add-nanopi-r2c.sh` | post-update | FriendlyElec NanoPi R2C | |
 | `devices/add-lantiq-xrx200-devices.sh` | post-update | AVM FRITZ!Box 3390 | |
@@ -102,8 +103,9 @@ muss sie beachten; alle übrigen Skripte sind voneinander unabhängig.
   `kernel/mac80211-mesh-ba-teardown.sh`: 981 setzt beim Bau auf 980 auf, das
   Skript prüft, dass 980 im Baum liegt. Dasselbe gilt für
   `kernel/mac80211-mesh-hw-ba-remove-sta.sh` (983).
-* `devices/mercusys-mr80x-v2/targets.sh` braucht das zugehörige `openwrt.sh`
-  aus pre-update und `make update` davor; es prüft das selbst.
+* `devices/mercusys-mr80x-v2/targets.sh` und
+  `devices/glinet-gl-mg1300/targets.sh` brauchen das jeweils zugehörige
+  `openwrt.sh` aus pre-update und `make update` davor; sie prüfen das selbst.
 
 ## Entfernt
 

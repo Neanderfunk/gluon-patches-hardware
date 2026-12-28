@@ -25,9 +25,10 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # OpenWrt-Backports und Paket-Patches: legen ihre Commits unter
 # patches/openwrt ab, "make update" spielt sie per git am ein. Die Praefixe
-# (5160, 5700) legen die Reihenfolge fest, nicht diese Liste.
+# (5160, 5700, 5710) legen die Reihenfolge fest, nicht diese Liste.
 PRE_UPDATE=(
   devices/mercusys-mr80x-v2/openwrt.sh        # Mercusys MR80X v2 / MR3000X v2.0 (qualcommax-ipq50xx, aus main)
+  devices/glinet-gl-mg1300/openwrt.sh         # GL.iNet GL-MG1300 (Mango 2, ramips-mt7621, offener OpenWrt-PR)
   kernel/mt76x02-thermal/openwrt.sh           # TEST: MT7610E/MT7612E-Temperatur als Thermal-Zone (Test, Rueckrollen nach dem Test moeglich)
 )
 
@@ -56,6 +57,7 @@ POST_UPDATE=(
   devices/tplink-eap683/targets.sh            # nach filogic-mt7986.sh (haengt dahinter an)
   devices/zyxel-wx5600-t0/targets.sh          # nach tplink-eap683/targets.sh
   devices/glinet-axt1800/targets.sh           # GL.iNet GL-AX1800/AXT1800 (qualcommax-ipq60xx)
+  devices/glinet-gl-mg1300/targets.sh         # GL.iNet GL-MG1300 (Mango 2), Profil aus der Serie oben
   device-fixes/fix-manifest-names.sh          # GL-MT2500, wAPR-2nD, RA75, M3000 v1, WHW01, VGV7510KW22: Autoupdater-Name ins Manifest (nach allen targets-Skripten)
   devices/add-cellular.sh                     # ZTE MF286R
   network/interfaces-patch.sh                 # primaere MACs und Schnittstellen der zusaetzlichen Geraete
