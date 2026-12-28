@@ -3,7 +3,8 @@
 # mac80211: Station eines Mesh-Peers entfernen, sobald sein Link ESTAB
 # verlaesst, wenn die Firmware die Sende-Aggregation fuehrt (eigener Patch).
 #
-# TEST (28.12.2026): am Geraet noch nicht geprueft.
+# Am Geraet getestet 28.12.2026: ath11k (MR80X v2) und ath10k (FRITZ!Box 4040),
+# Werte in der README. ath10k-ct am Geraet nicht getestet.
 #
 # Fehlerbild (Testaufbau, 27.12.2026, zwei MR80X v2, 5 GHz, offenes Mesh):
 # Startet ein Geraet sein Radio neu, sendet das andere, durchlaufende danach

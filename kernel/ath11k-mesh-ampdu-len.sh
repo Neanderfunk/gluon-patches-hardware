@@ -3,14 +3,15 @@
 # ath11k: auf Mesh-Interfaces die volle A-MPDU-Laenge ankuendigen (Julius
 # Bairaktaris, ath-next, 23.12.2026, upstream noch offen).
 #
-# TEST (28.12.2026): am Geraet noch nicht geprueft.
+# Am Geraet getestet 28.12.2026 (zwei MR80X v2, zusammen mit
+# mac80211-mesh-hw-ba-remove-sta.sh, Werte in der README).
 #
 # ath11k_mac_filter_he_cap_mesh() loescht zwei Bits im falschen Oktett. Dort
 # ist 0x10 das obere Bit der "Maximum A-MPDU Length Exponent Extension": Ein
 # Radio, das 3 kann, kuendigt im Mesh 1 an, und die Nachbarn senden ihm nur
 # ein Viertel der moeglichen A-MPDU-Laenge. Am MR80X v2 nachgesehen
-# (27.12.2026): Mesh meldet 1, AP 3. Die Wirkung auf den Durchsatz ist nicht
-# gemessen.
+# (27.12.2026): Mesh meldet 1, AP 3. Der Anteil am Durchsatz ist nicht
+# einzeln gemessen.
 #
 # Legt den Patch nur ab: das mac80211-Paket wendet patches/ath11k/ beim Bau
 # selbst an. Geprueft 28.12.2026: greift ohne Fuzz auf backports 6.18.67
