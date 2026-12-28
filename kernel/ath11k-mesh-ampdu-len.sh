@@ -1,7 +1,8 @@
 #!/bin/bash
 #
 # ath11k: auf Mesh-Interfaces die volle A-MPDU-Laenge ankuendigen (Julius
-# Bairaktaris, ath-next, 23.12.2026, upstream noch offen).
+# Bairaktaris, linux-wireless, 23.12.2026, am 26.12.2026 zurueckgezogen,
+# soll gebuendelt wiederkommen).
 #
 # Am Geraet getestet 28.12.2026 (zwei MR80X v2, zusammen mit
 # mac80211-mesh-hw-ba-remove-sta.sh, Werte in der README).
