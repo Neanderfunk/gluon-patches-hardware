@@ -9,8 +9,8 @@
 # 11 MB am Archer C7 v5 (128 MB), 10 MB am WS-AP3825i, 36 MB an der
 # FRITZ!Box 4040 mit zwei Radios. Einzelheiten im Patchkopf.
 #
-# Gilt fuer kmod-ath10k und kmod-ath10k-smallbuffers, nicht fuer ath10k-ct
-# (das nimmt Gluon nicht).
+# Gilt fuer kmod-ath10k und kmod-ath10k-smallbuffers. Fuer ath10k-ct gibt es
+# ath10k-ct-rx-ring-frag-cache.sh.
 #
 # Legt den Patch nur ab: das mac80211-Paket wendet patches/ath10k/ beim Bau
 # selbst an, nach 990 (SMALLBUFFERS) und 991 aus OpenWrt. Geprueft 27.12.2026:

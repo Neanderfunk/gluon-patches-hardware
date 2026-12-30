@@ -1,0 +1,158 @@
+From: Freifunk im Neanderland <projekt@neanderfunk.de>
+Subject: ath10k-ct: eigener Fragment-Cache fuer die RX-Ringe
+
+Gleiche Aenderung wie 992 (ath10k-own-frag-cache-for-rx-rings) in mac80211,
+hier fuer den Treiber ath10k-ct in der Fassung ath10k-6.18.
+
+Der HTT-RX-Ring (1023 Buffer je Radio, mit SMALLBUFFERS 255, je gut 2 KB) und
+die RX-Pipes der Copy Engine werden mit dev_alloc_skb() nachgefuellt. Das nimmt
+die Buffer aus dem Fragment-Cache der CPU, in 32-KB-Bloecken, und denselben
+Cache nutzen auch andere Treiber und der uebrige Netzwerkcode.
+
+Zwischen zwei Buffern des Rings liegen deshalb kurzlebige Pakete. Die sind bald
+wieder frei, der eine Buffer im Ring bleibt aber lange liegen und haelt den
+ganzen 32-KB-Block fest. Im schlechtesten Fall belegt der Ring so 1023 x 32 KB,
+also rund 32 MB je Radio statt rund 2,5 MB.
+
+Jeder Ring bekommt deshalb einen eigenen page_frag_cache. Seine Buffer liegen
+dann hintereinander, rund 13 je Block. ath10k_alloc_rx_skb() entspricht
+__netdev_alloc_skb() ohne den kmalloc-Zweig fuer sehr kleine und sehr grosse
+Laengen; die RX-Buffer (512 und 2048 Byte) lagen auch bisher nie dort.
+
+Locking wie beim ath10k: Der HTT-Ring wird immer unter rx_ring.lock gefuellt
+und geleert. Die RX-Pipes fuellen NAPI und der Timer rx_post_retry nach, ohne
+gemeinsamen Lock um die Allokation, deshalb bekommt jede Pipe dafuer frag_lock.
+Zurueckgegeben wird der Cache, wenn der Ring geleert ist; NAPI und Timer stehen
+dann schon.
+
+Gemessen ist die Wirkung nur am ath10k (Archer C7 v5: 11 MB weniger belegt), mit
+ath10k-ct am Geraet noch nicht.
+
+Signed-off-by: Freifunk im Neanderland <projekt@neanderfunk.de>
+---
+--- a/ath10k-6.18/core.h
++++ b/ath10k-6.18/core.h
+@@ -11,9 +11,11 @@
+ #define _CORE_H_
+ 
+ #include <linux/completion.h>
++#include <linux/gfp.h>
+ #include <linux/if_ether.h>
+ #include <linux/types.h>
+ #include <linux/pci.h>
++#include <linux/skbuff.h>
+ #include <linux/uuid.h>
+ #include <linux/time.h>
+ #include <linux/leds.h>
+@@ -1729,6 +1731,32 @@ static inline bool ath10k_peer_stats_enabled(struct ath10k *ar)
+ 	return false;
+ }
+ 
++/* Wie dev_alloc_skb(), aber aus dem Fragment-Cache des Rings statt aus dem
++ * gemeinsamen der CPU. Der Aufrufer sichert den Zugriff auf den Cache.
++ */
++static inline struct sk_buff *
++ath10k_alloc_rx_skb(struct page_frag_cache *cache, unsigned int len)
++{
++	struct sk_buff *skb;
++	void *data;
++
++	len = SKB_HEAD_ALIGN(len + NET_SKB_PAD);
++
++	data = page_frag_alloc(cache, len, GFP_ATOMIC);
++	if (!data)
++		return NULL;
++
++	skb = build_skb(data, len);
++	if (!skb) {
++		page_frag_free(data);
++		return NULL;
++	}
++
++	skb_reserve(skb, NET_SKB_PAD);
++
++	return skb;
++}
++
+ extern unsigned int ath10k_frame_mode;
+ extern unsigned long ath10k_coredump_mask;
+ 
+--- a/ath10k-6.18/htt.h
++++ b/ath10k-6.18/htt.h
+@@ -1874,6 +1874,9 @@ struct ath10k_htt {
+ 		 */
+ 		struct sk_buff **netbufs_ring;
+ 
++		/* Eigener Cache fuer die Buffer dieses Rings, unter lock */
++		struct page_frag_cache frag_cache;
++
+ 		/* This is used only with firmware supporting IN_ORD_IND.
+ 		 *
+ 		 * With Full Rx Reorder the HTT Rx Ring is more of a temporary
+--- a/ath10k-6.18/htt_rx.c
++++ b/ath10k-6.18/htt_rx.c
+@@ -159,7 +159,8 @@ static int __ath10k_htt_rx_ring_fill_n(struct ath10k_htt *htt, int num)
+ 	}
+ 
+ 	while (num > 0) {
+-		skb = dev_alloc_skb(HTT_RX_BUF_SIZE + HTT_RX_DESC_ALIGN);
++		skb = ath10k_alloc_rx_skb(&htt->rx_ring.frag_cache,
++					  HTT_RX_BUF_SIZE + HTT_RX_DESC_ALIGN);
+ 		if (!skb) {
+ 			ret = -ENOMEM;
+ 			goto fail;
+@@ -299,6 +300,7 @@ void ath10k_htt_rx_free(struct ath10k_htt *htt)
+ 
+ 	spin_lock_bh(&htt->rx_ring.lock);
+ 	ath10k_htt_rx_ring_free(htt);
++	page_frag_cache_drain(&htt->rx_ring.frag_cache);
+ 	spin_unlock_bh(&htt->rx_ring.lock);
+ 
+ 	if (htt->rx_ring.base_paddr) {
+--- a/ath10k-6.18/pci.c
++++ b/ath10k-6.18/pci.c
+@@ -788,7 +788,9 @@ static int __ath10k_pci_rx_post_buf(struct ath10k_pci_pipe *pipe)
+ 	dma_addr_t paddr;
+ 	int ret;
+ 
+-	skb = dev_alloc_skb(pipe->buf_sz);
++	spin_lock_bh(&pipe->frag_lock);
++	skb = ath10k_alloc_rx_skb(&pipe->frag_cache, pipe->buf_sz);
++	spin_unlock_bh(&pipe->frag_lock);
+ 	if (!skb)
+ 		return -ENOMEM;
+ 
+@@ -2329,6 +2331,10 @@ static void ath10k_pci_rx_pipe_cleanup(struct ath10k_pci_pipe *pci_pipe)
+ 				 DMA_FROM_DEVICE);
+ 		dev_kfree_skb_any(skb);
+ 	}
++
++	spin_lock_bh(&pci_pipe->frag_lock);
++	page_frag_cache_drain(&pci_pipe->frag_cache);
++	spin_unlock_bh(&pci_pipe->frag_lock);
+ }
+ 
+ static void ath10k_pci_tx_pipe_cleanup(struct ath10k_pci_pipe *pci_pipe)
+@@ -2826,6 +2832,7 @@ int ath10k_pci_alloc_pipes(struct ath10k *ar)
+ 		pipe->ce_hdl = &ce->ce_states[i];
+ 		pipe->pipe_num = i;
+ 		pipe->hif_ce_state = ar;
++		spin_lock_init(&pipe->frag_lock);
+ 
+ 		ret = ath10k_ce_alloc_pipe(ar, i, &ar_pci->attr[i]);
+ 		if (ret) {
+--- a/ath10k-6.18/pci.h
++++ b/ath10k-6.18/pci.h
+@@ -92,6 +92,12 @@ struct ath10k_pci_pipe {
+ 
+ 	/* protects compl_free and num_send_allowed */
+ 	spinlock_t pipe_lock;
++
++	/* Eigener Cache fuer die RX-Buffer dieser Pipe */
++	struct page_frag_cache frag_cache;
++
++	/* Schuetzt frag_cache: NAPI und der Timer rx_post_retry fuellen nach */
++	spinlock_t frag_lock;
+ };
+ 
+ struct ath10k_pci_supp_chip {
