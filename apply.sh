@@ -67,6 +67,7 @@ POST_UPDATE=(
   kernel/ag71xx-rx-ring-frag-cache.sh         # ag71xx: eigener Fragment-Cache fuer den RX-Ring (RAM)
   kernel/ath10k-rx-ring-frag-cache.sh         # ath10k: eigener Fragment-Cache fuer die RX-Ringe (RAM)
   kernel/ath10k-ct-rx-ring-frag-cache.sh      # TEST: ath10k-ct: dasselbe fuer den Treiber ath10k-ct (RAM)
+  kernel/ath9k-upstream-fixes.sh              # TEST: ath9k: Beacon-Slot nach 6.36 Tagen, verlorene Pakete neben schlafenden Clients (aus Linux main)
   kernel/mac80211-mesh-ba-teardown.sh         # mac80211: BA-Sitzungen beim Verlassen von ESTAB abbauen (Mesh-Unicast nach Nachbar-Neustart)
   kernel/ath11k-reo-ssn.sh                    # ath11k: SSN der REO-Queue beim Stoppen der RX-Aggregation verwerfen (Gegenstueck zum mac80211-Patch)
   kernel/ath11k-mesh-no-amsdu.sh              # ath11k: auf Mesh-Interfaces keine A-MSDUs senden (Empfaenger mit Hardware-Zerlegung verlieren sonst Teilrahmen)

@@ -1,0 +1,74 @@
+From b1fd0a400f4ea28834b8736fa7c1986ee5b0f8c8 Mon Sep 17 00:00:00 2001
+From: Dominik Engelhardt <dominikengelhardt@ymail.com>
+Date: Tue, 10 Nov 2026 18:04:59 +0100
+Subject: [PATCH] wifi: ath9k: let mac80211 handle filtered non-aggregated
+ frames
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+When the hardware returns a frame with ATH9K_TXERR_FILT, ath9k retries
+it internally only if it was sent as part of an A-MPDU. All other frames
+are completed with IEEE80211_TX_STAT_TX_FILTERED set and left to
+mac80211, which buffers them if the station is asleep and retries them
+once if it is awake (ieee80211_handle_filtered_frame()).
+
+Since commit d94a461d7a7d ("ath9k: use ieee80211_tx_status_noskb where
+possible") this no longer happens. Unless the frame requested a TX
+status, ath_tx_status() reports it with ieee80211_tx_status_noskb() and
+frees the skb, so mac80211 has nothing to buffer or retry and every
+filtered non-aggregated frame is lost.
+
+The filter does not only hit sleeping stations. On AR9561, programming
+the TX filter for one sleeping station (ath9k_hw_set_tx_filter()) also
+filters the next frame of every other station whose key cache index is
+in the same block of eight. An awake station without HT, whose frames
+are never aggregated, then loses that frame. On an AP with a few
+power-saving clients this caused 45% loss of pings sent once per second
+to an 802.11g-only client and TCP connections that stalled for minutes.
+HT clients did not suffer because ath9k retries their frames itself.
+
+Report filtered frames with the skb again. mac80211 re-queues such a
+frame, so also remove the header padding from it, as is already done
+for frames that request a TX status.
+
+Tested on an AR9561 AP (TP-Link Archer C7 v5, OpenWrt 25.12.6, wireless
+backports 6.18.55 on kernel 6.12.112) with a client that associates
+without HT. Programming the TX filter for an unused key cache index in
+the client's block before each ping lost 20 of 20 pings before this
+change and 0 of 50 with it, and mac80211's tx_filtered counter now
+increases once per filtered frame.
+
+Fixes: d94a461d7a7d ("ath9k: use ieee80211_tx_status_noskb where possible")
+Assisted-by: Claude:claude-fable-5-2
+Signed-off-by: Dominik Engelhardt <dominikengelhardt@ymail.com>
+Link: https://patch.msgid.link/20261110170459.31857-1-dominikengelhardt@ymail.com
+Signed-off-by: Toke Høiland-Jørgensen <toke@toke.dk>
+---
+ drivers/net/wireless/ath/ath9k/xmit.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/net/wireless/ath/ath9k/xmit.c b/drivers/net/wireless/ath/ath9k/xmit.c
+index 3413bb4906d4db..c8b9ef6dd6f7a6 100644
+--- a/drivers/net/wireless/ath/ath9k/xmit.c
++++ b/drivers/net/wireless/ath/ath9k/xmit.c
+@@ -92,7 +92,8 @@ static void ath_tx_status(struct ieee80211_hw *hw, struct sk_buff *skb)
+ 	struct ieee80211_sta *sta = info->status.status_driver_data[0];
+ 
+ 	if (info->flags & (IEEE80211_TX_CTL_REQ_TX_STATUS |
+-			   IEEE80211_TX_STATUS_EOSP)) {
++			   IEEE80211_TX_STATUS_EOSP |
++			   IEEE80211_TX_STAT_TX_FILTERED)) {
+ 		ieee80211_tx_status_skb(hw, skb);
+ 		return;
+ 	}
+@@ -2474,7 +2475,8 @@ static void ath_tx_complete(struct ath_softc *sc, struct sk_buff *skb,
+ 			tx_info->flags |= IEEE80211_TX_STAT_ACK;
+ 	}
+ 
+-	if (tx_info->flags & IEEE80211_TX_CTL_REQ_TX_STATUS) {
++	if (tx_info->flags & (IEEE80211_TX_CTL_REQ_TX_STATUS |
++			      IEEE80211_TX_STAT_TX_FILTERED)) {
+ 		padpos = ieee80211_hdrlen(hdr->frame_control);
+ 		padsize = padpos & 3;
+ 		if (padsize && skb->len>padpos+padsize) {
